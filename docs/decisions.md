@@ -12,8 +12,8 @@ For the report and the defence. Back to [README](../README.md) · Design: [desig
 | 4 | The answer is streamed with `StreamingResponse` and a `fetch` reader. | WebSockets or an SSE library. | Simplest thing that works over plain HTTP on Render. |
 | 5 | Signed session cookie holding only the user id. | A sessions table, or a token kept in JavaScript. | No extra table or query per request, and the token stays out of JavaScript. |
 | 6 | Another user's search returns 404, not 403. | 403. | Does not reveal that the search exists. |
-| 7 | Searching needs no account. | Login required to search. | Most travel apps work this way. The account is only needed for what is personal. |
-| 8 | A cache and a per-IP limit protect the monthly quota. | No protection. | Anonymous visitors could use up the 250 monthly SerpApi searches. |
+| 7 | Login is optional. Searching and the home page are public. An account is needed for history, favourites and the AI recommendation. | Login required from the first page. | Most travel apps work this way, and visitors can try the product before registering. The account protects what is personal and what costs quota. |
+| 8 | A cache, a per-IP limit and a monthly budget protect the quota. | No protection. | Anonymous visitors could use up the 250 monthly SerpApi searches. |
 | 9 | Age groups: adults 12+, children 2-11, infants under 2. | Adults only. | Matches the usual flight search tools, and providers price each group. |
 | 10 | The provider's group total is stored as returned. The page shows the group total first and an average per traveller. | Store a price per person. | Fares differ by age, so a per-person figure is not exact. |
 | 11 | A round trip is two one-way searches shown side by side. | A provider round-trip fare. | Works for every provider and allows mixed modes. It costs two searches. |
@@ -21,6 +21,8 @@ For the report and the defence. Back to [README](../README.md) · Design: [desig
 | 13 | Closed city list with autocomplete. | Free text. | Each provider needs identifiers (airport codes, coach stops) that a list can carry. |
 | 14 | A demo provider with fixtures is built first. Real providers replace it one at a time. | Wait for the APIs before building the pages. | The pages can be built in parallel, the quota is saved, and there is always something to show. |
 | 15 | The repository is public under the MIT licence. | Private repository. | Transitous requires an open-source, non-commercial project. |
+| 16 | A monthly budget counts real provider calls. When it is spent, searches return demo data labelled "Demo data". | Show an error, or cap searches per user. | The app keeps working for everyone and the reserve is left for the defence. A per-IP limit alone cannot protect a monthly total. |
+| 17 | One rate limit for everyone (per IP, or per user when signed in). | A different limit for each session type. | The monthly budget is the real protection, so a second limit adds work and little safety. |
 
 ## Open decisions
 
@@ -28,4 +30,5 @@ For the report and the defence. Back to [README](../README.md) · Design: [desig
 | --- | --- | --- | --- |
 | Flight backup | Ignav or none. | Validation tests 2 and 6. | Open |
 | Trains and the trip assistant in the first version | Include or leave as future work. | Time left after the flights and coaches. | Open |
+| Password recovery and email verification | Brevo through its HTTPS API, or none. Verification does not block login. | Time left at the end. | Last, if time allows |
 | Several dates in one search | Single date or a fare-by-day view. | Quota left after the first version. | Future work |

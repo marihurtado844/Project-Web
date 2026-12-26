@@ -49,7 +49,7 @@ The app runs at <https://project-web-ansc.onrender.com> on Render, with a Neon P
 
 | Feature | What the user gets |
 | --- | --- |
-| Accounts | Searching needs no account. Register, log in and log out to keep a search history and favourites. Each account sees only its own searches. |
+| Accounts | Searching needs no account, and the home page is public. An account is needed to keep a search history and favourites and to use the AI recommendation. Each account sees only its own searches. |
 | Search | Choose a one-way or round trip, two supported cities from a closed list with autocomplete, the departure date (and the return date for a round trip) and the travellers: adults (12+), children (2–11) and infants (under 2). At least one adult is required and infants cannot outnumber adults. Each city has coordinates, a set of reachable airports and a coach stop. |
 | Round trip | A round trip is two one-way searches shown side by side, Outbound and Return, with a sticky summary of the chosen pair and the combined group total. Outbound and return can use different modes. |
 | Flights | See the available departure and arrival airports, local times, airlines, duration, stops and quoted EUR prices when returned. Show the source and quote timestamp. |
@@ -74,7 +74,7 @@ The app runs at <https://project-web-ansc.onrender.com> on Render, with a Neon P
 | AI recommendation | [Groq](https://console.groq.com/) free plan | Streamed explanation of the options. The model never computes or looks up prices. |
 | Timetable datasets | [Renfe Data](https://data.renfe.com/dataset/horarios-de-alta-velocidad-larga-distancia-y-media-distancia) · [SNCF Open Data](https://data.sncf.com/explore/dataset/horaires-sncf/information/) · [German DELFI GTFS](https://data.gov.de/suche/daten/delfi-timetable-gtfs) | Open timetable files for checking coverage or building a future offline prototype. A local router would need service calendars, transfers and cross-border feed coverage. GTFS ingestion and route calculation are outside the first version. |
 
-A one-way search makes one SerpApi request and one BlaBlaCar Bus request for the selected date, using the configured airport codes and coach stops. A round trip makes two of each, one per direction, so it uses two of the 250 monthly SerpApi searches. Cache successful lookups by provider, airport set, date, travellers and currency, and share the non-personal lookup cache across accounts. Keep provider metadata and the original quote time visible when serving saved results. Give each provider a timeout and keep repeated clicks from issuing duplicate requests. A three-day search would take up to three uncached flight searches with the same airport set, so the first version searches a single date. Confirm plan access and quota with a test account before deployment. Because searching needs no account, limit the number of searches per IP address per hour so that anonymous visitors cannot use up the monthly quota. Use recorded fixtures during development so that the 250 monthly SerpApi searches are kept for validation and the demo. A demo provider returns those fixtures in the same format as the real providers, labels every option “Demo data” and is replaced by the real providers one at a time.
+A one-way search makes one SerpApi request and one BlaBlaCar Bus request for the selected date, using the configured airport codes and coach stops. A round trip makes two of each, one per direction, so it uses two of the 250 monthly SerpApi searches. Cache successful lookups by provider, airport set, date, travellers and currency, and share the non-personal lookup cache across accounts. Keep provider metadata and the original quote time visible when serving saved results. Give each provider a timeout and keep repeated clicks from issuing duplicate requests. A three-day search would take up to three uncached flight searches with the same airport set, so the first version searches a single date. Confirm plan access and quota with a test account before deployment. Because searching needs no account, limit the number of searches per IP address per hour so that anonymous visitors cannot use up the monthly quota. Count the real provider calls of each month in the database. When the monthly budget is spent (200 of the 250 SerpApi searches, keeping a reserve for the defence), searches fall back to the demo data instead of failing. Use recorded fixtures during development so that the 250 monthly SerpApi searches are kept for validation and the demo. A demo provider returns those fixtures in the same format as the real providers, labels every option “Demo data” and is replaced by the real providers one at a time.
 
 Sources considered and not used: Ryanair, Google Flights and FlixBus internal endpoints (unofficial, can be blocked), FlightPowers (50 requests per month), Amadeus Self-Service (closed in July 2026), Google Maps Routes (requires a billing account with a card) and LLM web search as a price source (prices cannot be traced to a seller).
 
@@ -126,8 +126,8 @@ For the live demo, run a search without signing in, then register at the deploye
 
 Planned order of work for the 12 January defence:
 
-1. Search and results on demo data: model, endpoint, search form, results page (one way and round trip), history and favourites.
-2. Real flights from SerpApi, with cache and the per-IP limit.
+1. Search and results on demo data: public home page, model, endpoint, search form, results page (one way and round trip), history and favourites.
+2. Real flights from SerpApi, with cache, the monthly budget and the per-IP limit.
 3. Coaches from BlaBlaCar Bus.
 4. Trains from Transitous and the AI recommendation, only if time allows.
 
@@ -140,6 +140,8 @@ Planned order of work for the 12 January defence:
 Each member reviews the others’ code and can explain it during the defence. The report includes an architecture diagram, three design decisions and their alternatives, median and 95th-percentile latency across 20 model calls, estimated paid-plan cost per request, two-week improvements, contributions and the declaration of AI use.
 
 ## 6. Future work
+
+Password recovery and email verification come last, once the rest works. They need a service that sends email, and Brevo is the choice (free plan, no card, sent through its HTTPS API because free hosting may block SMTP). Verification will not block login.
 
 A fare-by-day view for dates actually searched and a wider city list can follow once the first version works. A city-to-city cost comparison would require reliable prices for airport transfers and train journeys.
 

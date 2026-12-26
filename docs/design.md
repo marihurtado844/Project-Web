@@ -28,7 +28,7 @@ All pages are plain HTML, CSS and JavaScript served by FastAPI. Every control is
 
 1. The browser sends `POST /api/searches` with the form values.
 2. FastAPI validates them: different cities from the list, a return date on or after the departure date for a round trip, at least one adult, infants not above adults.
-3. The per-IP limit is checked, then the cache.
+3. The per-IP limit is checked, then the cache. On a cache miss, the monthly budget is checked: if it is spent, the demo provider answers.
 4. The providers run at the same time, each with its own timeout, once per direction.
 5. Their answers are normalized to `TravelOption`, saved with the search, and returned together with a status per provider.
 6. The page renders the options and shows a message for any provider that did not answer.
