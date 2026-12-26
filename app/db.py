@@ -2,7 +2,7 @@ from collections.abc import Iterator
 
 from typing import Any
 
-from sqlalchemy import Engine, create_engine
+from sqlalchemy import Engine, create_engine, event
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
 from app.config import get_settings
@@ -26,7 +26,14 @@ def create_db_engine(url: str, **kwargs: Any) -> Engine:
     if url.startswith("sqlite"):
         # FastAPI may run a request's sync code in a different thread from the one that opened the connection.
         connect_args["check_same_thread"] = False
-    return create_engine(url, connect_args=connect_args, pool_pre_ping=True, **kwargs)
+    engine = create_engine(url, connect_args=connect_args, pool_pre_ping=True, **kwargs)
+    if url.startswith("sqlite"):
+        # SQLite ignores foreign keys (and ON DELETE CASCADE) unless asked, PostgreSQL never does.
+        @event.listens_for(engine, "connect")
+        def _enable_foreign_keys(dbapi_connection: Any, _record: Any) -> None:
+            dbapi_connection.execute("PRAGMA foreign_keys=ON")
+
+    return engine
 
 
 engine = create_db_engine(get_settings().database_url)
