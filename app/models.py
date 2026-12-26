@@ -1,16 +1,25 @@
 """SQLAlchemy models. Import every model here so Alembic autogenerate sees it."""
 
-from datetime import datetime
+from datetime import date, datetime
+from decimal import Decimal
 
 from sqlalchemy import (
+    Boolean,
     CheckConstraint,
+    Date,
     DateTime,
+    Float,
+    ForeignKey,
+    Index,
+    Numeric,
     PrimaryKeyConstraint,
     String,
     UniqueConstraint,
+    false,
     func,
+    text,
 )
-from sqlalchemy.orm import Mapped, mapped_column, validates
+from sqlalchemy.orm import Mapped, mapped_column, relationship, validates
 
 from app.db import Base
 
@@ -38,3 +47,103 @@ class User(Base):
 
     def __repr__(self) -> str:
         return f"User(id={self.id!r}, email={self.email!r})"
+
+
+class Search(Base):
+    """One trip search. user_id is empty for searches made without an account."""
+
+    __tablename__ = "searches"
+    __table_args__ = (
+        PrimaryKeyConstraint("id", name="pk_searches"),
+        CheckConstraint("trip_type IN ('one_way', 'round_trip')", name="ck_searches_trip_type"),
+        # A one-way search has no return date; a round trip returns on or after the departure.
+        CheckConstraint(
+            "(trip_type = 'one_way' AND return_date IS NULL)"
+            " OR (trip_type = 'round_trip' AND return_date IS NOT NULL"
+            " AND return_date >= departure_date)",
+            name="ck_searches_return_date",
+        ),
+        CheckConstraint("adults >= 1", name="ck_searches_adults_min"),
+        CheckConstraint("children >= 0", name="ck_searches_children_min"),
+        CheckConstraint("infants >= 0 AND infants <= adults", name="ck_searches_infants_range"),
+        # History: the signed-in user's searches, newest first.
+        Index("ix_searches_user_id_created_at", "user_id", "created_at"),
+    )
+
+    id: Mapped[int] = mapped_column()
+    user_id: Mapped[int | None] = mapped_column(
+        ForeignKey("users.id", name="fk_searches_user_id_users", ondelete="CASCADE")
+    )
+    origin_city: Mapped[str] = mapped_column(String(100))
+    destination_city: Mapped[str] = mapped_column(String(100))
+    trip_type: Mapped[str] = mapped_column(String(16))
+    departure_date: Mapped[date] = mapped_column(Date)
+    return_date: Mapped[date | None] = mapped_column(Date)
+    adults: Mapped[int] = mapped_column()
+    children: Mapped[int] = mapped_column(server_default=text("0"))
+    infants: Mapped[int] = mapped_column(server_default=text("0"))
+    # Favourites are the searches the user marked; history is every search of the user.
+    is_saved: Mapped[bool] = mapped_column(Boolean, server_default=false())
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
+
+    options: Mapped[list["TravelOption"]] = relationship(
+        back_populates="search", cascade="all, delete-orphan", passive_deletes=True
+    )
+
+    def __repr__(self) -> str:
+        return (
+            f"Search(id={self.id!r}, {self.origin_city!r} -> {self.destination_city!r}, "
+            f"{self.trip_type!r})"
+        )
+
+
+class TravelOption(Base):
+    """One way of making one leg of a search, as quoted by a provider."""
+
+    __tablename__ = "travel_options"
+    __table_args__ = (
+        PrimaryKeyConstraint("id", name="pk_travel_options"),
+        CheckConstraint("direction IN ('outbound', 'return')", name="ck_travel_options_direction"),
+        CheckConstraint("mode IN ('flight', 'coach', 'train')", name="ck_travel_options_mode"),
+        CheckConstraint(
+            "fare_basis IN ('group_total', 'per_person', 'unknown')",
+            name="ck_travel_options_fare_basis",
+        ),
+        CheckConstraint("duration_min > 0", name="ck_travel_options_duration"),
+        CheckConstraint("stops >= 0", name="ck_travel_options_stops"),
+        CheckConstraint(
+            "price_total_eur IS NULL OR price_total_eur >= 0", name="ck_travel_options_price"
+        ),
+        Index("ix_travel_options_search_id", "search_id"),
+    )
+
+    id: Mapped[int] = mapped_column()
+    search_id: Mapped[int] = mapped_column(
+        ForeignKey("searches.id", name="fk_travel_options_search_id_searches", ondelete="CASCADE")
+    )
+    direction: Mapped[str] = mapped_column(String(16))
+    mode: Mapped[str] = mapped_column(String(16))
+    provider: Mapped[str] = mapped_column(String(50))
+    carrier: Mapped[str | None] = mapped_column(String(100))
+    origin_place: Mapped[str] = mapped_column(String(100))
+    destination_place: Mapped[str] = mapped_column(String(100))
+    depart_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    arrive_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    duration_min: Mapped[int] = mapped_column()
+    stops: Mapped[int] = mapped_column(server_default=text("0"))
+    # Empty when the provider gives no price (scheduled trains).
+    price_total_eur: Mapped[Decimal | None] = mapped_column(Numeric(10, 2))
+    # What price_total_eur means: the whole group, one person, or not verified.
+    fare_basis: Mapped[str] = mapped_column(String(16), server_default="unknown")
+    co2_kg: Mapped[float | None] = mapped_column(Float)
+    booking_url: Mapped[str | None] = mapped_column(String(2048))
+    # When the provider gave the quote, even if the answer came from the cache.
+    quoted_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    is_demo: Mapped[bool] = mapped_column(Boolean, server_default=false())
+
+    search: Mapped[Search] = relationship(back_populates="options")
+
+    def __repr__(self) -> str:
+        return f"TravelOption(id={self.id!r}, {self.mode!r}, {self.provider!r})"
