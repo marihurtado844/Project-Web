@@ -48,17 +48,33 @@
 
     <section id="cheapest-banner" class="cheapest-banner" aria-label="Cheapest option" hidden></section>
 
-    <div id="results" hidden>
-      <div class="tabs" role="tablist" aria-label="Sort options">
-        <button type="button" role="tab" id="tab-cheapest" data-sort="cheapest"
-                aria-selected="true" aria-controls="options-panel">Cheapest</button>
-        <button type="button" role="tab" id="tab-fastest" data-sort="fastest"
-                aria-selected="false" aria-controls="options-panel" tabindex="-1">Fastest</button>
-        <button type="button" role="tab" id="tab-all" data-sort="all"
-                aria-selected="false" aria-controls="options-panel" tabindex="-1">All</button>
+    <div id="results" class="results" hidden></div>
+
+    <!-- One per direction: a one-way search has one, a round trip two (Outbound, Return). -->
+    <template id="column-template">
+      <section class="direction">
+        <h2 class="direction-title"></h2>
+        <div class="tabs" role="tablist">
+          <button type="button" role="tab" data-sort="cheapest" aria-selected="true">Cheapest</button>
+          <button type="button" role="tab" data-sort="fastest" aria-selected="false" tabindex="-1">Fastest</button>
+          <button type="button" role="tab" data-sort="all" aria-selected="false" tabindex="-1">All</button>
+        </div>
+        <div class="options-panel" role="tabpanel" tabindex="0"></div>
+      </section>
+    </template>
+
+    <!-- Round trip only: stays at the bottom of the screen while scrolling. -->
+    <section id="pair-summary" class="pair-summary" aria-labelledby="pair-title" hidden>
+      <h2 id="pair-title" class="pair-title">Cheapest pair</h2>
+      <div class="pair-legs">
+        <p id="pair-outbound"></p>
+        <p id="pair-return"></p>
       </div>
-      <div id="options-panel" role="tabpanel" aria-labelledby="tab-cheapest" tabindex="0"></div>
-    </div>
+      <div class="pair-end">
+        <p id="pair-total" class="pair-total" aria-live="polite"></p>
+        <button type="button" id="pair-clear" class="secondary" hidden>Clear choices</button>
+      </div>
+    </section>
 
     <section id="empty" class="card empty-state" hidden>
       <h2 id="empty-title">No options found</h2>
