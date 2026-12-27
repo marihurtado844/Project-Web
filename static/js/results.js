@@ -144,7 +144,33 @@ function priceBlock(option, travellers) {
   return price;
 }
 
-function card(option, travellers) {
+/** "Flight, Demo Air, 10:05 BCN → 12:10 MUC": names an option in one line. */
+function describe(option) {
+  return (
+    `${MODES[option.mode] ?? option.mode}${option.carrier ? `, ${option.carrier}` : ""}, ` +
+    `${timeFormat.format(new Date(option.depart_at))} ${option.origin_place} → ` +
+    `${timeFormat.format(new Date(option.arrive_at))} ${option.destination_place}`
+  );
+}
+
+/** Moves to an option's card, whichever tab its column shows (every tab lists every option). */
+function focusCard(option) {
+  const target = document.querySelector(`#option-${option.id}`);
+  target.scrollIntoView({ block: "center" });
+  target.focus({ preventScroll: true });
+}
+
+function linkToCard(option) {
+  const link = el("a", "", describe(option));
+  link.href = `#option-${option.id}`;
+  link.addEventListener("click", (event) => {
+    event.preventDefault();
+    focusCard(option);
+  });
+  return link;
+}
+
+function card(option, travellers, picker) {
   const item = el("li");
   const article = el("article", `option-card mode-${option.mode}`);
   // The cheapest banner links here.
@@ -187,35 +213,50 @@ function card(option, travellers) {
   source.append(quoted);
   article.append(source);
 
+  if (picker) {
+    // A toggle: pressing the chosen option again un-chooses it.
+    const choose = el("button", "choose secondary", "Choose");
+    choose.type = "button";
+    choose.dataset.optionId = option.id;
+    choose.setAttribute("aria-label", `Choose ${option.direction}: ${describe(option)}`);
+    choose.addEventListener("click", () => picker.toggle(option));
+    article.append(choose);
+    picker.paint(article, choose, option);
+  }
+
   item.append(article);
   return item;
 }
 
 const DIRECTIONS = { outbound: "Outbound", return: "Return" };
 
-function renderOptions(options, sort, travellers) {
-  const panel = $("#options-panel");
-  const directions = [...new Set(options.map((option) => option.direction))];
-  const sections = directions.map((direction) => {
-    const list = options.filter((option) => option.direction === direction).sort(SORTS[sort]);
-    const section = el("section", "direction");
-    // A one-way search has a single list, so it needs no direction heading.
-    if (directions.length > 1) {
-      section.append(el("h2", "", `${DIRECTIONS[direction]} · ${plural(list.length, "option", "options")}`));
-    } else {
-      section.append(el("h2", "visually-hidden", plural(list.length, "option", "options")));
-    }
-    const ol = el("ol", "option-list");
-    ol.append(...list.map((option) => card(option, travellers)));
-    section.append(ol);
-    return section;
-  });
-  panel.replaceChildren(...sections);
-}
+/**
+ * One column: a heading, Cheapest / Fastest / All tabs (ARIA tabs pattern, automatic
+ * activation) and the sorted list. Each column sorts on its own.
+ */
+function column(direction, options, travellers, picker) {
+  const section = $("#column-template").content.firstElementChild.cloneNode(true);
+  const title = section.querySelector(".direction-title");
+  const tabs = [...section.querySelectorAll("[role=tab]")];
+  const panel = section.querySelector("[role=tabpanel]");
+  const count = plural(options.length, "option", "options");
 
-function setupTabs(options, travellers) {
-  const tabs = [...document.querySelectorAll("[role=tab]")];
-  const panel = $("#options-panel");
+  title.id = `title-${direction}`;
+  if (picker) {
+    title.textContent = `${DIRECTIONS[direction]} · ${count}`;
+  } else {
+    // A one-way search has a single list, so the heading is for screen readers only.
+    title.textContent = count;
+    title.classList.add("visually-hidden");
+  }
+  section.querySelector("[role=tablist]").setAttribute(
+    "aria-label", picker ? `Sort ${direction} options` : "Sort options",
+  );
+  panel.id = `panel-${direction}`;
+  for (const tab of tabs) {
+    tab.id = `tab-${direction}-${tab.dataset.sort}`;
+    tab.setAttribute("aria-controls", panel.id);
+  }
 
   function select(tab, focus) {
     for (const other of tabs) {
@@ -224,13 +265,14 @@ function setupTabs(options, travellers) {
       other.tabIndex = selected ? 0 : -1;
     }
     panel.setAttribute("aria-labelledby", tab.id);
-    renderOptions(options, tab.dataset.sort, travellers);
+    const list = el("ol", "option-list");
+    list.append(...[...options].sort(SORTS[tab.dataset.sort]).map((o) => card(o, travellers, picker)));
+    panel.replaceChildren(list);
     if (focus) tab.focus();
   }
 
   for (const tab of tabs) {
     tab.addEventListener("click", () => select(tab, false));
-    // Arrow keys, Home and End move between tabs (ARIA tabs pattern, automatic activation).
     tab.addEventListener("keydown", (event) => {
       const index = tabs.indexOf(tab);
       const next = {
@@ -246,6 +288,123 @@ function setupTabs(options, travellers) {
     });
   }
   select(tabs[0], false);
+  return section;
+}
+
+function cheapestOf(options) {
+  return options.filter((option) => option.group?.comparable).sort(SORTS.cheapest)[0] ?? null;
+}
+
+/**
+ * Round trip: one chosen option per direction, and the sticky summary of the pair.
+ * Until both are chosen, the cheapest comparable option fills the empty side.
+ */
+function createPicker(byDirection, travellers) {
+  const chosen = { outbound: null, return: null };
+  const who = plural(travellers, "traveller", "travellers");
+
+  function paint(article, button, option) {
+    const isChosen = chosen[option.direction]?.id === option.id;
+    button.setAttribute("aria-pressed", String(isChosen));
+    article.classList.toggle("chosen", isChosen);
+  }
+
+  function repaint(direction) {
+    for (const button of document.querySelectorAll(`#panel-${direction} .choose`)) {
+      const option = byDirection[direction].find((o) => String(o.id) === button.dataset.optionId);
+      paint(button.closest(".option-card"), button, option);
+    }
+  }
+
+  function leg(direction) {
+    const line = $(`#pair-${direction}`);
+    const option = chosen[direction] ?? cheapestOf(byDirection[direction]);
+    line.replaceChildren(el("strong", "", DIRECTIONS[direction]));
+    if (!option) {
+      line.append(` · No priced ${direction} option. Choose one below.`);
+      return option;
+    }
+    line.append(el("span", "pair-tag", chosen[direction] ? " · chosen · " : " · cheapest · "));
+    line.append(linkToCard(option));
+    const group = option.group;
+    let price = "Fare unavailable";
+    if (group) price = group.comparable ? euros.format(group.total) : `${euros.format(group.total)} (basis not confirmed)`;
+    line.append(el("span", "pair-price", ` · ${price}`));
+    return option;
+  }
+
+  function render() {
+    const anyChosen = Boolean(chosen.outbound || chosen.return);
+    $("#pair-title").textContent = anyChosen ? "Your trip" : "Cheapest pair";
+    const outbound = leg("outbound");
+    const back = leg("return");
+    const total = $("#pair-total");
+    if (outbound?.group?.comparable && back?.group?.comparable) {
+      const sum = outbound.group.total + back.group.total;
+      total.replaceChildren(
+        el("span", "pair-amount", euros.format(sum)),
+        el("span", "pair-note", ` total for ${who}`),
+      );
+      if (travellers > 1) {
+        total.append(el("span", "pair-note", `, average ${euros.format(sum / travellers)} per traveller`));
+      }
+    } else if (outbound && back) {
+      const missing = [outbound, back].find((option) => !option.group?.comparable);
+      total.textContent = missing.group
+        ? `No combined total: the ${missing.direction} price basis is not confirmed.`
+        : `No combined total: the ${missing.direction} option has no fare.`;
+    } else {
+      total.textContent = "No combined total yet.";
+    }
+    $("#pair-clear").hidden = !anyChosen;
+  }
+
+  function toggle(option) {
+    const direction = option.direction;
+    chosen[direction] = chosen[direction]?.id === option.id ? null : option;
+    repaint(direction);
+    render();
+  }
+
+  $("#pair-clear").addEventListener("click", () => {
+    chosen.outbound = null;
+    chosen.return = null;
+    repaint("outbound");
+    repaint("return");
+    render();
+    // The button hides itself, so keep the keyboard focus nearby.
+    $("#pair-title").tabIndex = -1;
+    $("#pair-title").focus();
+  });
+
+  return { paint, toggle, render };
+}
+
+function renderResults(options, travellers, roundTrip) {
+  const results = $("#results");
+  if (!roundTrip) {
+    results.replaceChildren(column("outbound", options, travellers, null));
+    return;
+  }
+  const byDirection = {
+    outbound: options.filter((option) => option.direction === "outbound"),
+    return: options.filter((option) => option.direction === "return"),
+  };
+  const picker = createPicker(byDirection, travellers);
+  results.classList.add("two-columns");
+  results.replaceChildren(
+    column("outbound", byDirection.outbound, travellers, picker),
+    column("return", byDirection.return, travellers, picker),
+  );
+  picker.render();
+  const summary = $("#pair-summary");
+  summary.hidden = false;
+  // Keep focused cards and buttons above the sticky summary, never under it.
+  const reserve = () => {
+    document.documentElement.style.scrollPaddingBottom = `${summary.offsetHeight + 16}px`;
+  };
+  new ResizeObserver(reserve).observe(summary);
+  document.querySelector("main").classList.add("extra-wide");
 }
 
 /** The form's values as query parameters, so the form can fill itself in again. */
@@ -279,42 +438,19 @@ function renderSummary(search, cityNames) {
   document.title = `${name(search.origin_city)} to ${name(search.destination_city)} · Project-Web`;
 }
 
-/** One line per direction: the cheapest option whose group total can be compared. */
+/** One way: the cheapest option whose group total can be compared. A round trip shows
+ * the cheapest pair in its summary instead. */
 function renderCheapest(options, travellers) {
   const banner = $("#cheapest-banner");
-  const directions = [...new Set(options.map((option) => option.direction))];
-  const lines = [];
-  for (const direction of directions) {
-    const best = options
-      .filter((option) => option.direction === direction && option.group?.comparable)
-      .sort(SORTS.cheapest)[0];
-    if (!best) continue;
-    const line = el("p");
-    const label = directions.length > 1 ? `Cheapest ${direction}: ` : "Cheapest option: ";
-    line.append(el("strong", "", label));
-    line.append(`${euros.format(best.group.total)} for ${plural(travellers, "traveller", "travellers")}`);
-    if (travellers > 1) line.append(` (average ${euros.format(best.group.average)})`);
-    line.append(" · ");
-    const link = el(
-      "a",
-      "",
-      `${MODES[best.mode] ?? best.mode}${best.carrier ? `, ${best.carrier}` : ""}, ` +
-        `${timeFormat.format(new Date(best.depart_at))} ${best.origin_place} → ` +
-        `${timeFormat.format(new Date(best.arrive_at))} ${best.destination_place}`,
-    );
-    link.href = `#option-${best.id}`;
-    // The card is in the current tab whatever the sort, since every tab shows every option.
-    link.addEventListener("click", (event) => {
-      event.preventDefault();
-      const target = document.querySelector(`#option-${best.id}`);
-      target.scrollIntoView({ block: "center" });
-      target.focus({ preventScroll: true });
-    });
-    line.append(link);
-    lines.push(line);
-  }
-  banner.replaceChildren(...lines);
-  banner.hidden = lines.length === 0;
+  const best = cheapestOf(options);
+  banner.hidden = !best;
+  if (!best) return;
+  const line = el("p");
+  line.append(el("strong", "", "Cheapest option: "));
+  line.append(`${euros.format(best.group.total)} for ${plural(travellers, "traveller", "travellers")}`);
+  if (travellers > 1) line.append(` (average ${euros.format(best.group.average)})`);
+  line.append(" · ", linkToCard(best));
+  banner.replaceChildren(line);
 }
 
 function showEmpty(title, text, linkText) {
@@ -395,9 +531,10 @@ async function main() {
     group: groupPrice(option, travellers),
   }));
   $("#demo-banner").hidden = !options.some((option) => option.is_demo);
-  renderCheapest(options, travellers);
+  const roundTrip = result.search.trip_type === "round_trip";
+  if (!roundTrip) renderCheapest(options, travellers);
   $("#results").hidden = false;
-  setupTabs(options, travellers);
+  renderResults(options, travellers, roundTrip);
 }
 
 main();

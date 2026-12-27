@@ -111,15 +111,24 @@ def test_results_page_has_sort_tabs_and_an_edit_link(client: TestClient) -> None
     html = client.get("/results").text
     page = parse(client, "/results")
 
+    # The tabs are in the column template, cloned once per direction by results.js.
+    assert '<template id="column-template">' in html
     assert 'role="tablist"' in html
     tabs = [b for b in page.buttons if b.get("role") == "tab"]
     assert [b["data-sort"] for b in tabs] == ["cheapest", "fastest", "all"]
-    for tab in tabs:
-        assert tab["aria-controls"] == "options-panel"
     # Only the selected tab is in the tab order; arrows move between the others.
     assert [b.get("tabindex") for b in tabs] == [None, "-1", "-1"]
     assert 'role="tabpanel"' in html
     assert 'id="edit-link"' in html
+
+
+def test_results_page_has_a_sticky_pair_summary(client: TestClient) -> None:
+    html = client.get("/results").text
+
+    assert 'id="pair-summary"' in html
+    # The combined total is announced when the chosen pair changes.
+    assert 'id="pair-total" class="pair-total" aria-live="polite"' in html
+    assert "position: sticky" in client.get("/static/css/style.css").text
 
 
 def test_results_page_has_a_cheapest_banner(client: TestClient) -> None:
