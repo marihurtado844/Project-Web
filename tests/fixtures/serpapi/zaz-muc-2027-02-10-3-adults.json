@@ -1,0 +1,644 @@
+{
+  "search_metadata": {
+    "id": "6b3146b6236d4c9c3fee25dc",
+    "status": "Success",
+    "json_endpoint": "https://serpapi.com/searches/CSHH0NGoMhbgH9Le-zx1uVhodVHB_zQf4fQUNhLwk-s/6b3146b6236d4c9c3fee25dc.json",
+    "markdown_endpoint": "https://serpapi.com/searches/CSHH0NGoMhbgH9Le-zx1uVhodVHB_zQf4fQUNhLwk-s/6b3146b6236d4c9c3fee25dc.md",
+    "created_at": "2026-12-27 17:11:18 UTC",
+    "processed_at": "2026-12-27 17:11:18 UTC",
+    "google_flights_url": "https://www.google.com/travel/flights?hl=en&gl=es&curr=EUR&tfs=CBwQAho5EgoyMDI3LTAyLTEwagcIARIDWkFaagcIARIDQkNOagcIARIDTUFEcgcIARIDTVVDcgcIARIDRk1NQAFAAUABSAFwAZgBAg&tfu=EgIIAQ",
+    "raw_html_file": "https://serpapi.com/searches/CSHH0NGoMhbgH9Le-zx1uVhodVHB_zQf4fQUNhLwk-s/6b3146b6236d4c9c3fee25dc.html",
+    "prettify_html_file": "https://serpapi.com/searches/CSHH0NGoMhbgH9Le-zx1uVhodVHB_zQf4fQUNhLwk-s/6b3146b6236d4c9c3fee25dc.prettify",
+    "total_time_taken": 6.79
+  },
+  "search_parameters": {
+    "engine": "google_flights",
+    "hl": "en",
+    "gl": "es",
+    "type": "2",
+    "departure_id": "ZAZ,BCN,MAD",
+    "arrival_id": "MUC,FMM",
+    "outbound_date": "2027-02-10",
+    "adults": 3,
+    "currency": "EUR"
+  },
+  "best_flights": [
+    {
+      "flights": [
+        {
+          "departure_airport": {
+            "name": "Adolfo Suárez Madrid-Barajas Airport",
+            "id": "MAD",
+            "time": "2027-02-10 15:05"
+          },
+          "arrival_airport": {
+            "name": "Munich International Airport",
+            "id": "MUC",
+            "time": "2027-02-10 17:45"
+          },
+          "duration": 160,
+          "airplane": "Boeing 737MAX 8 Passenger",
+          "airline": "Air Europa",
+          "airline_logo": "https://www.gstatic.com/flights/airline_logos/70px/UX.png",
+          "travel_class": "Economy",
+          "flight_number": "UX 1517",
+          "legroom": "29 in",
+          "extensions": [
+            "Below average legroom (29 in)",
+            "In-seat USB outlet",
+            "Stream media to your device",
+            "Carbon emissions estimate: 343 kg"
+          ],
+          "plane_and_crew_by": "Air Europa Express"
+        }
+      ],
+      "total_duration": 160,
+      "carbon_emissions": {
+        "this_flight": 343000
+      },
+      "price": 266,
+      "type": "One way",
+      "airline_logo": "https://www.gstatic.com/flights/airline_logos/70px/UX.png",
+      "booking_token": "WyJDalJJVmtSWWRtVldVV1ZhWTAxQlUzQm9hWGRDUnkwdExTMHRMUzF2ZVdkbE9DMXVNVUZCUVVGQlIzTjRVbkp2U0MxTWFrOUJFZ1pWV0RFMU1UY2FDd2pSendFUUFob0RSVlZTT0J4d3NONEIiLFtbIk1BRCIsIjIwMjctMDItMTAiLCJNVUMiLG51bGwsIlVYIiwiMTUxNyJdXV0="
+    },
+    {
+      "flights": [
+        {
+          "departure_airport": {
+            "name": "Adolfo Suárez Madrid-Barajas Airport",
+            "id": "MAD",
+            "time": "2027-02-10 20:00"
+          },
+          "arrival_airport": {
+            "name": "Munich International Airport",
+            "id": "MUC",
+            "time": "2027-02-10 22:40"
+          },
+          "duration": 160,
+          "airplane": "Canadair RJ 1000",
+          "airline": "Iberia",
+          "airline_logo": "https://www.gstatic.com/flights/airline_logos/70px/IB.png",
+          "travel_class": "Economy",
+          "flight_number": "IB 1315",
+          "legroom": "31 in",
+          "extensions": [
+            "Average legroom (31 in)",
+            "Stream media to your device",
+            "Carbon emissions estimate: 472 kg"
+          ],
+          "plane_and_crew_by": "Air Nostrum for Iberia"
+        }
+      ],
+      "total_duration": 160,
+      "carbon_emissions": {
+        "this_flight": 472000
+      },
+      "price": 266,
+      "type": "One way",
+      "airline_logo": "https://www.gstatic.com/flights/airline_logos/70px/IB.png",
+      "booking_token": "WyJDalJJVmtSWWRtVldVV1ZhWTAxQlUzQm9hWGRDUnkwdExTMHRMUzF2ZVdkbE9DMXVNVUZCUVVGQlIzTjRVbkp2U0MxTWFrOUJFZ1pKUWpFek1UVWFDd2pSendFUUFob0RSVlZTT0J4d3NONEIiLFtbIk1BRCIsIjIwMjctMDItMTAiLCJNVUMiLG51bGwsIklCIiwiMTMxNSJdXV0="
+    },
+    {
+      "flights": [
+        {
+          "departure_airport": {
+            "name": "Adolfo Suárez Madrid-Barajas Airport",
+            "id": "MAD",
+            "time": "2027-02-10 12:00"
+          },
+          "arrival_airport": {
+            "name": "Munich International Airport",
+            "id": "MUC",
+            "time": "2027-02-10 14:30"
+          },
+          "duration": 150,
+          "airplane": "Airbus A320neo",
+          "airline": "Lufthansa City Airlines",
+          "airline_logo": "https://www.gstatic.com/flights/airline_logos/70px/VL.png",
+          "travel_class": "Economy",
+          "flight_number": "VL 1801",
+          "ticket_also_sold_by": [
+            "Lufthansa"
+          ],
+          "legroom": "29 in",
+          "extensions": [
+            "Below average legroom (29 in)",
+            "In-seat USB outlet",
+            "Carbon emissions estimate: 367 kg"
+          ],
+          "often_delayed_by_over_30_min": true
+        }
+      ],
+      "total_duration": 150,
+      "carbon_emissions": {
+        "this_flight": 367000
+      },
+      "price": 295,
+      "type": "One way",
+      "airline_logo": "https://www.gstatic.com/flights/airline_logos/70px/VL.png",
+      "booking_token": "WyJDalJJVmtSWWRtVldVV1ZhWTAxQlUzQm9hWGRDUnkwdExTMHRMUzF2ZVdkbE9DMXVNVUZCUVVGQlIzTjRVbkp2U0MxTWFrOUJFZ1pXVERFNE1ERWFDd2lqNWdFUUFob0RSVlZTT0J4dzBQWUIiLFtbIk1BRCIsIjIwMjctMDItMTAiLCJNVUMiLG51bGwsIlZMIiwiMTgwMSJdXV0="
+    }
+  ],
+  "other_flights": [
+    {
+      "flights": [
+        {
+          "departure_airport": {
+            "name": "Adolfo Suárez Madrid-Barajas Airport",
+            "id": "MAD",
+            "time": "2027-02-10 07:05"
+          },
+          "arrival_airport": {
+            "name": "Munich International Airport",
+            "id": "MUC",
+            "time": "2027-02-10 09:45"
+          },
+          "duration": 160,
+          "airplane": "Boeing 737MAX 8 Passenger",
+          "airline": "Air Europa",
+          "airline_logo": "https://www.gstatic.com/flights/airline_logos/70px/UX.png",
+          "travel_class": "Economy",
+          "flight_number": "UX 1515",
+          "legroom": "29 in",
+          "extensions": [
+            "Below average legroom (29 in)",
+            "In-seat USB outlet",
+            "Stream media to your device",
+            "Carbon emissions estimate: 343 kg"
+          ],
+          "plane_and_crew_by": "Air Europa Express"
+        }
+      ],
+      "total_duration": 160,
+      "carbon_emissions": {
+        "this_flight": 343000
+      },
+      "price": 224,
+      "type": "One way",
+      "airline_logo": "https://www.gstatic.com/flights/airline_logos/70px/UX.png",
+      "booking_token": "WyJDalJJVmtSWWRtVldVV1ZhWTAxQlUzQm9hWGRDUnkwdExTMHRMUzF2ZVdkbE9DMXVNVUZCUVVGQlIzTjRVbkp2U0MxTWFrOUJFZ1pWV0RFMU1UVWFDd2pwcmdFUUFob0RSVlZTT0J4d25yc0IiLFtbIk1BRCIsIjIwMjctMDItMTAiLCJNVUMiLG51bGwsIlVYIiwiMTUxNSJdXV0="
+    },
+    {
+      "flights": [
+        {
+          "departure_airport": {
+            "name": "Josep Tarradellas Barcelona-El Prat Airport",
+            "id": "BCN",
+            "time": "2027-02-10 20:30"
+          },
+          "arrival_airport": {
+            "name": "Adolfo Suárez Madrid-Barajas Airport",
+            "id": "MAD",
+            "time": "2027-02-10 22:00"
+          },
+          "duration": 90,
+          "airplane": "Boeing 787",
+          "airline": "Air Europa",
+          "airline_logo": "https://www.gstatic.com/flights/airline_logos/70px/UX.png",
+          "travel_class": "Economy",
+          "flight_number": "UX 7708",
+          "legroom": "31 in",
+          "extensions": [
+            "Average legroom (31 in)",
+            "In-seat power & USB outlets",
+            "On-demand video",
+            "Carbon emissions estimate: 201 kg"
+          ]
+        },
+        {
+          "departure_airport": {
+            "name": "Adolfo Suárez Madrid-Barajas Airport",
+            "id": "MAD",
+            "time": "2027-02-11 07:05"
+          },
+          "arrival_airport": {
+            "name": "Munich International Airport",
+            "id": "MUC",
+            "time": "2027-02-11 09:45"
+          },
+          "duration": 160,
+          "airplane": "Boeing 737MAX 8 Passenger",
+          "airline": "Air Europa",
+          "airline_logo": "https://www.gstatic.com/flights/airline_logos/70px/UX.png",
+          "travel_class": "Economy",
+          "flight_number": "UX 1515",
+          "legroom": "29 in",
+          "extensions": [
+            "Below average legroom (29 in)",
+            "In-seat USB outlet",
+            "Stream media to your device",
+            "Carbon emissions estimate: 343 kg"
+          ],
+          "plane_and_crew_by": "Air Europa Express"
+        }
+      ],
+      "layovers": [
+        {
+          "duration": 545,
+          "name": "Adolfo Suárez Madrid-Barajas Airport",
+          "id": "MAD"
+        }
+      ],
+      "total_duration": 795,
+      "carbon_emissions": {
+        "this_flight": 544000
+      },
+      "price": 243,
+      "type": "One way",
+      "airline_logo": "https://www.gstatic.com/flights/airline_logos/70px/UX.png",
+      "booking_token": "WyJDalJJVmtSWWRtVldVV1ZhWTAxQlUzQm9hWGRDUnkwdExTMHRMUzF2ZVdkbE9DMXVNVUZCUVVGQlIzTjRVbkp2U0MxTWFrOUJFZzFWV0RjM01EaDhWVmd4TlRFMUdnc0l2NzBCRUFJYUEwVlZVamdjY1BuS0FRPT0iLFtbIkJDTiIsIjIwMjctMDItMTAiLCJNQUQiLG51bGwsIlVYIiwiNzcwOCJdLFsiTUFEIiwiMjAyNy0wMi0xMSIsIk1VQyIsbnVsbCwiVVgiLCIxNTE1Il1dXQ=="
+    },
+    {
+      "flights": [
+        {
+          "departure_airport": {
+            "name": "Adolfo Suárez Madrid-Barajas Airport",
+            "id": "MAD",
+            "time": "2027-02-10 06:05"
+          },
+          "arrival_airport": {
+            "name": "Amsterdam Airport Schiphol",
+            "id": "AMS",
+            "time": "2027-02-10 08:35"
+          },
+          "duration": 150,
+          "airplane": "Boeing 737",
+          "airline": "KLM",
+          "airline_logo": "https://www.gstatic.com/flights/airline_logos/70px/KL.png",
+          "travel_class": "Economy",
+          "flight_number": "KL 1500",
+          "legroom": "30 in",
+          "extensions": [
+            "Average legroom (30 in)",
+            "In-seat USB outlet",
+            "Carbon emissions estimate: 384 kg"
+          ]
+        },
+        {
+          "departure_airport": {
+            "name": "Amsterdam Airport Schiphol",
+            "id": "AMS",
+            "time": "2027-02-10 09:30"
+          },
+          "arrival_airport": {
+            "name": "Munich International Airport",
+            "id": "MUC",
+            "time": "2027-02-10 10:55"
+          },
+          "duration": 85,
+          "airplane": "Boeing 737",
+          "airline": "KLM",
+          "airline_logo": "https://www.gstatic.com/flights/airline_logos/70px/KL.png",
+          "travel_class": "Economy",
+          "flight_number": "KL 1851",
+          "legroom": "30 in",
+          "extensions": [
+            "Average legroom (30 in)",
+            "In-seat USB outlet",
+            "Carbon emissions estimate: 221 kg"
+          ]
+        }
+      ],
+      "layovers": [
+        {
+          "duration": 55,
+          "name": "Amsterdam Airport Schiphol",
+          "id": "AMS"
+        }
+      ],
+      "total_duration": 290,
+      "carbon_emissions": {
+        "this_flight": 605000
+      },
+      "price": 244,
+      "type": "One way",
+      "airline_logo": "https://www.gstatic.com/flights/airline_logos/70px/KL.png",
+      "booking_token": "WyJDalJJVmtSWWRtVldVV1ZhWTAxQlUzQm9hWGRDUnkwdExTMHRMUzF2ZVdkbE9DMXVNVUZCUVVGQlIzTjRVbkp2U0MxTWFrOUJFZzFMVERFMU1EQjhTMHd4T0RVeEdnc0lrTDRCRUFJYUEwVlZVamdjY05ETEFRPT0iLFtbIk1BRCIsIjIwMjctMDItMTAiLCJBTVMiLG51bGwsIktMIiwiMTUwMCJdLFsiQU1TIiwiMjAyNy0wMi0xMCIsIk1VQyIsbnVsbCwiS0wiLCIxODUxIl1dXQ=="
+    },
+    {
+      "flights": [
+        {
+          "departure_airport": {
+            "name": "Josep Tarradellas Barcelona-El Prat Airport",
+            "id": "BCN",
+            "time": "2027-02-10 18:10"
+          },
+          "arrival_airport": {
+            "name": "Munich International Airport",
+            "id": "MUC",
+            "time": "2027-02-10 20:15"
+          },
+          "duration": 125,
+          "airplane": "Airbus A321",
+          "airline": "Vueling",
+          "airline_logo": "https://www.gstatic.com/flights/airline_logos/70px/VY.png",
+          "travel_class": "Economy",
+          "flight_number": "VY 1164",
+          "ticket_also_sold_by": [
+            "Iberia"
+          ],
+          "legroom": "29 in",
+          "extensions": [
+            "Below average legroom (29 in)",
+            "Wi-Fi for a fee",
+            "In-seat USB outlet",
+            "Stream media to your device",
+            "Carbon emissions estimate: 353 kg"
+          ]
+        }
+      ],
+      "total_duration": 125,
+      "carbon_emissions": {
+        "this_flight": 353000
+      },
+      "price": 294,
+      "type": "One way",
+      "airline_logo": "https://www.gstatic.com/flights/airline_logos/70px/VY.png",
+      "booking_token": "WyJDalJJVmtSWWRtVldVV1ZhWTAxQlUzQm9hWGRDUnkwdExTMHRMUzF2ZVdkbE9DMXVNVUZCUVVGQlIzTjRVbkp2U0MxTWFrOUJFZ1pXV1RFeE5qUWFDd2pWNVFFUUFob0RSVlZTT0J4dy9QVUIiLFtbIkJDTiIsIjIwMjctMDItMTAiLCJNVUMiLG51bGwsIlZZIiwiMTE2NCJdXV0="
+    },
+    {
+      "flights": [
+        {
+          "departure_airport": {
+            "name": "Adolfo Suárez Madrid-Barajas Airport",
+            "id": "MAD",
+            "time": "2027-02-10 07:25"
+          },
+          "arrival_airport": {
+            "name": "Munich International Airport",
+            "id": "MUC",
+            "time": "2027-02-10 09:55"
+          },
+          "duration": 150,
+          "airplane": "Airbus A320neo",
+          "airline": "Lufthansa City Airlines",
+          "airline_logo": "https://www.gstatic.com/flights/airline_logos/70px/VL.png",
+          "travel_class": "Economy",
+          "flight_number": "VL 1807",
+          "ticket_also_sold_by": [
+            "Lufthansa"
+          ],
+          "legroom": "29 in",
+          "extensions": [
+            "Below average legroom (29 in)",
+            "In-seat USB outlet",
+            "Carbon emissions estimate: 367 kg"
+          ]
+        }
+      ],
+      "total_duration": 150,
+      "carbon_emissions": {
+        "this_flight": 367000
+      },
+      "price": 295,
+      "type": "One way",
+      "airline_logo": "https://www.gstatic.com/flights/airline_logos/70px/VL.png",
+      "booking_token": "WyJDalJJVmtSWWRtVldVV1ZhWTAxQlUzQm9hWGRDUnkwdExTMHRMUzF2ZVdkbE9DMXVNVUZCUVVGQlIzTjRVbkp2U0MxTWFrOUJFZ1pXVERFNE1EY2FDd2lqNWdFUUFob0RSVlZTT0J4dzBQWUIiLFtbIk1BRCIsIjIwMjctMDItMTAiLCJNVUMiLG51bGwsIlZMIiwiMTgwNyJdXV0="
+    },
+    {
+      "flights": [
+        {
+          "departure_airport": {
+            "name": "Adolfo Suárez Madrid-Barajas Airport",
+            "id": "MAD",
+            "time": "2027-02-10 08:50"
+          },
+          "arrival_airport": {
+            "name": "Munich International Airport",
+            "id": "MUC",
+            "time": "2027-02-10 11:30"
+          },
+          "duration": 160,
+          "airplane": "Canadair RJ 1000",
+          "airline": "Iberia",
+          "airline_logo": "https://www.gstatic.com/flights/airline_logos/70px/IB.png",
+          "travel_class": "Economy",
+          "flight_number": "IB 1309",
+          "legroom": "31 in",
+          "extensions": [
+            "Average legroom (31 in)",
+            "Stream media to your device",
+            "Carbon emissions estimate: 472 kg"
+          ],
+          "plane_and_crew_by": "Air Nostrum for Iberia"
+        }
+      ],
+      "total_duration": 160,
+      "carbon_emissions": {
+        "this_flight": 472000
+      },
+      "price": 311,
+      "type": "One way",
+      "airline_logo": "https://www.gstatic.com/flights/airline_logos/70px/IB.png",
+      "booking_token": "WyJDalJJVmtSWWRtVldVV1ZhWTAxQlUzQm9hWGRDUnkwdExTMHRMUzF2ZVdkbE9DMXVNVUZCUVVGQlIzTjRVbkp2U0MxTWFrOUJFZ1pKUWpFek1Ea2FDd2psOGdFUUFob0RSVlZTT0J4d2hJUUMiLFtbIk1BRCIsIjIwMjctMDItMTAiLCJNVUMiLG51bGwsIklCIiwiMTMwOSJdXV0="
+    },
+    {
+      "flights": [
+        {
+          "departure_airport": {
+            "name": "Adolfo Suárez Madrid-Barajas Airport",
+            "id": "MAD",
+            "time": "2027-02-10 16:20"
+          },
+          "arrival_airport": {
+            "name": "Munich International Airport",
+            "id": "MUC",
+            "time": "2027-02-10 18:55"
+          },
+          "duration": 155,
+          "airplane": "Canadair RJ 1000",
+          "airline": "Iberia",
+          "airline_logo": "https://www.gstatic.com/flights/airline_logos/70px/IB.png",
+          "travel_class": "Economy",
+          "flight_number": "IB 1313",
+          "legroom": "31 in",
+          "extensions": [
+            "Average legroom (31 in)",
+            "Stream media to your device",
+            "Carbon emissions estimate: 472 kg"
+          ],
+          "plane_and_crew_by": "Air Nostrum for Iberia"
+        }
+      ],
+      "total_duration": 155,
+      "carbon_emissions": {
+        "this_flight": 472000
+      },
+      "price": 335,
+      "type": "One way",
+      "airline_logo": "https://www.gstatic.com/flights/airline_logos/70px/IB.png",
+      "booking_token": "WyJDalJJVmtSWWRtVldVV1ZhWTAxQlUzQm9hWGRDUnkwdExTMHRMUzF2ZVdkbE9DMXVNVUZCUVVGQlIzTjRVbkp2U0MxTWFrOUJFZ1pKUWpFek1UTWFDd2pGaFFJUUFob0RSVlZTT0J4d2pwZ0MiLFtbIk1BRCIsIjIwMjctMDItMTAiLCJNVUMiLG51bGwsIklCIiwiMTMxMyJdXV0="
+    },
+    {
+      "flights": [
+        {
+          "departure_airport": {
+            "name": "Adolfo Suárez Madrid-Barajas Airport",
+            "id": "MAD",
+            "time": "2027-02-10 18:35"
+          },
+          "arrival_airport": {
+            "name": "Munich International Airport",
+            "id": "MUC",
+            "time": "2027-02-10 21:10"
+          },
+          "duration": 155,
+          "airplane": "Airbus A320neo",
+          "airline": "Lufthansa",
+          "airline_logo": "https://www.gstatic.com/flights/airline_logos/70px/LH.png",
+          "travel_class": "Economy",
+          "flight_number": "LH 1805",
+          "legroom": "29 in",
+          "extensions": [
+            "Below average legroom (29 in)",
+            "In-seat USB outlet",
+            "Carbon emissions estimate: 383 kg"
+          ]
+        }
+      ],
+      "total_duration": 155,
+      "carbon_emissions": {
+        "this_flight": 383000
+      },
+      "price": 481,
+      "type": "One way",
+      "airline_logo": "https://www.gstatic.com/flights/airline_logos/70px/LH.png",
+      "booking_token": "WyJDalJJVmtSWWRtVldVV1ZhWTAxQlUzQm9hWGRDUnkwdExTMHRMUzF2ZVdkbE9DMXVNVUZCUVVGQlIzTjRVbkp2U0MxTWFrOUJFZ1pNU0RFNE1EVWFDd2pMOXdJUUFob0RSVlZTT0J4d29aSUQiLFtbIk1BRCIsIjIwMjctMDItMTAiLCJNVUMiLG51bGwsIkxIIiwiMTgwNSJdXV0="
+    },
+    {
+      "flights": [
+        {
+          "departure_airport": {
+            "name": "Josep Tarradellas Barcelona-El Prat Airport",
+            "id": "BCN",
+            "time": "2027-02-10 11:50"
+          },
+          "arrival_airport": {
+            "name": "Munich International Airport",
+            "id": "MUC",
+            "time": "2027-02-10 13:50"
+          },
+          "duration": 120,
+          "airplane": "Airbus A320neo",
+          "airline": "Lufthansa",
+          "airline_logo": "https://www.gstatic.com/flights/airline_logos/70px/LH.png",
+          "travel_class": "Economy",
+          "flight_number": "LH 1811",
+          "legroom": "29 in",
+          "extensions": [
+            "Below average legroom (29 in)",
+            "In-seat USB outlet",
+            "Carbon emissions estimate: 318 kg"
+          ]
+        }
+      ],
+      "total_duration": 120,
+      "carbon_emissions": {
+        "this_flight": 319000
+      },
+      "price": 529,
+      "type": "One way",
+      "airline_logo": "https://www.gstatic.com/flights/airline_logos/70px/LH.png",
+      "booking_token": "WyJDalJJVmtSWWRtVldVV1ZhWTAxQlUzQm9hWGRDUnkwdExTMHRMUzF2ZVdkbE9DMXVNVUZCUVVGQlIzTjRVbkp2U0MxTWFrOUJFZ1pNU0RFNE1URWFDd2lVblFNUUFob0RSVlZTT0J4d3Y3b0QiLFtbIkJDTiIsIjIwMjctMDItMTAiLCJNVUMiLG51bGwsIkxIIiwiMTgxMSJdXV0="
+    },
+    {
+      "flights": [
+        {
+          "departure_airport": {
+            "name": "Josep Tarradellas Barcelona-El Prat Airport",
+            "id": "BCN",
+            "time": "2027-02-10 18:20"
+          },
+          "arrival_airport": {
+            "name": "Munich International Airport",
+            "id": "MUC",
+            "time": "2027-02-10 20:20"
+          },
+          "duration": 120,
+          "airplane": "Airbus A320neo",
+          "airline": "Lufthansa",
+          "airline_logo": "https://www.gstatic.com/flights/airline_logos/70px/LH.png",
+          "travel_class": "Economy",
+          "flight_number": "LH 1815",
+          "legroom": "29 in",
+          "extensions": [
+            "Below average legroom (29 in)",
+            "In-seat USB outlet",
+            "Carbon emissions estimate: 318 kg"
+          ]
+        }
+      ],
+      "total_duration": 120,
+      "carbon_emissions": {
+        "this_flight": 319000
+      },
+      "price": 529,
+      "type": "One way",
+      "airline_logo": "https://www.gstatic.com/flights/airline_logos/70px/LH.png",
+      "booking_token": "WyJDalJJVmtSWWRtVldVV1ZhWTAxQlUzQm9hWGRDUnkwdExTMHRMUzF2ZVdkbE9DMXVNVUZCUVVGQlIzTjRVbkp2U0MxTWFrOUJFZ1pNU0RFNE1UVWFDd2lVblFNUUFob0RSVlZTT0J4d3Y3b0QiLFtbIkJDTiIsIjIwMjctMDItMTAiLCJNVUMiLG51bGwsIkxIIiwiMTgxNSJdXV0="
+    }
+  ],
+  "airports": [
+    {
+      "departure": [
+        {
+          "airport": {
+            "id": "ZAZ",
+            "name": "Zaragoza Airport"
+          },
+          "city": "Zaragoza",
+          "country": "Spain",
+          "country_code": "ES",
+          "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT3peoi2VJVWpy-aYff1NQDAJCdeqg7-VI1NGv_8IMxtLrtWjlC6lQtErVdCan2sBwwqKfUn0O9WZnM7A",
+          "thumbnail": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTY6OuAP57ZJtV9fmr8zcQjMV8qHp-p8xUo7WuKtvIT_eWjcCzaDYCfuVMLXfswMzcz8i6_g-S6_m-Bw9WUVtu1y9iDvyNG1SnuNYyOUog"
+        },
+        {
+          "airport": {
+            "id": "BCN",
+            "name": "Josep Tarradellas Barcelona-El Prat Airport"
+          },
+          "city": "Barcelona",
+          "country": "Spain",
+          "country_code": "ES",
+          "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQOk3xypjQxrqfZPlTUH5lubWcGBzOkdXv7IVkOL--w1FYohepC2Y1hN69JZMcmQsAOt2hIy7EWP0SfXA",
+          "thumbnail": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSm8RLrNH5mwpZ7VV_y8imJgifZndKGVUDYaU5-3_hF41Qrpet1SbU1az4wU48pwjNcbuAC9cYwCNqDCxMF1MgcMCvzO0P__9pb0Q9JBGM"
+        },
+        {
+          "airport": {
+            "id": "MAD",
+            "name": "Adolfo Suárez Madrid-Barajas Airport"
+          },
+          "city": "Madrid",
+          "country": "Spain",
+          "country_code": "ES",
+          "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQmeVXVi8Qf2opkC-xAX9Z8sqmXLNnCUyEBCH7lY9Du60ePIdqYcgUv_X08z5SxkepA5VBR3iRIMf2cRQ",
+          "thumbnail": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTQE3EB-Tm8oy6YFOIxbhJY-zUj5c54BiVwOKamJRAcogeUidKas9ZrofZJVWQSiCADP_jfvrpPYRJ2PM3p1Sv_lzWcdo4ph1bLVdvASdA"
+        }
+      ],
+      "arrival": [
+        {
+          "airport": {
+            "id": "MUC",
+            "name": "Munich International Airport"
+          },
+          "city": "Munich",
+          "country": "Germany",
+          "country_code": "DE",
+          "image": "https://encrypted-tbn3.gstatic.com/images?q=tbn:ANd9GcScUfpZZ88ASyCVtBpdQ0iGyCky9wd0yzmrrLqseG_jjfV4bLti0pnBGVdlHQAqKdsJ1N_ckz3BT2ZsyA",
+          "thumbnail": "https://encrypted-tbn3.gstatic.com/images?q=tbn:ANd9GcSmyu128XY69CmkxXWLN30kZIXt_igqHXXrISZvesFbLyebUoW5YamdDfnM9UJHOYcYOR4MXfclej8aS3Y7CQ9v4rQeWEXhZzJiZgUsk50"
+        },
+        {
+          "airport": {
+            "id": "FMM",
+            "name": "Memmingen Airport"
+          },
+          "city": "Memmingen",
+          "country": "Germany",
+          "country_code": "DE",
+          "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRlNilJiVR8kMl5TjfHt76XAxfgST4R4L4spSX1zj5oNXBa5g0CJey3uDKtD7glUNtuwSZqUAhLqlk71g",
+          "thumbnail": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQjW0cxytu3jJGe3o8YJ0DLNEyCoUkwLcHkuqOj5zQYvpDz7CbXYwjeCRZhY49FjdZNi333YTcT0iRUv_oHvDvPpJPidptQ_ZsZDp7_lzQ"
+        }
+      ]
+    }
+  ]
+}
