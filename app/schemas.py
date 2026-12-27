@@ -36,3 +36,13 @@ class UserOut(BaseModel):
     def _assume_utc(cls, value: datetime) -> datetime:
         # SQLite drops the timezone; the database stores UTC, so say so explicitly.
         return value.replace(tzinfo=UTC) if value.tzinfo is None else value
+
+
+class CityOut(BaseModel):
+    """What the autocomplete needs. Airport codes and coach stops stay on the backend."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: str
+    name: str
+    country: str
