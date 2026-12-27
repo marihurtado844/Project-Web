@@ -1,0 +1,74 @@
+"""What every provider has in common: the interface and the normalized option."""
+
+from dataclasses import dataclass
+from datetime import UTC, date, datetime
+from decimal import Decimal
+from typing import Annotated, Literal, Protocol
+
+from pydantic import AfterValidator, AwareDatetime, BaseModel, ConfigDict, Field
+
+from app.cities import CITIES_BY_ID, City
+from app.schemas import SearchRequest
+
+Direction = Literal["outbound", "return"]
+Mode = Literal["flight", "coach", "train"]
+FareBasis = Literal["group_total", "per_person", "unknown"]
+
+# SQLite drops the timezone, so everything is converted to UTC before it can be saved.
+UtcDatetime = Annotated[AwareDatetime, AfterValidator(lambda value: value.astimezone(UTC))]
+
+
+class ProviderOption(BaseModel):
+    """One option in the TravelOption format, not tied to a saved search.
+
+    The fields are the TravelOption columns without id and search_id, so saving one is
+    TravelOption(**option.model_dump()). Being independent of the database, the same
+    option can also be cached and shared between searches.
+    """
+
+    model_config = ConfigDict(frozen=True)
+
+    direction: Direction
+    mode: Mode
+    provider: str
+    carrier: str | None = None
+    origin_place: str
+    destination_place: str
+    depart_at: UtcDatetime
+    arrive_at: UtcDatetime
+    duration_min: Annotated[int, Field(gt=0)]
+    stops: Annotated[int, Field(ge=0)] = 0
+    price_total_eur: Annotated[Decimal | None, Field(ge=0)] = None
+    fare_basis: FareBasis = "unknown"
+    co2_kg: float | None = None
+    booking_url: str | None = None
+    quoted_at: UtcDatetime
+    is_demo: bool = False
+
+
+class TravelProvider(Protocol):
+    """A source of travel options."""
+
+    name: str
+
+    async def search(self, search: SearchRequest, direction: Direction) -> list[ProviderOption]:
+        """Return the options of one direction, or an empty list if there are none."""
+        ...
+
+
+@dataclass(frozen=True)
+class Leg:
+    origin: City
+    destination: City
+    date: date
+
+
+def leg_of(search: SearchRequest, direction: Direction) -> Leg:
+    """Where and when one direction of a search travels. The return swaps the cities."""
+    origin = CITIES_BY_ID[search.origin_city]
+    destination = CITIES_BY_ID[search.destination_city]
+    if direction == "outbound":
+        return Leg(origin, destination, search.departure_date)
+    if search.return_date is None:
+        raise ValueError("A one-way search has no return direction.")
+    return Leg(destination, origin, search.return_date)
