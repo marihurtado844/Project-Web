@@ -192,6 +192,15 @@ function card(option, travellers, picker) {
   const quoted = el("time", "", quoteFormat.format(new Date(option.quoted_at)));
   quoted.dateTime = option.quoted_at;
   source.append(quoted);
+  // Only web links: the URL comes from a provider.
+  if (/^https:\/\//.test(option.booking_url ?? "")) {
+    const book = el("a", "book", `Book on ${option.provider}`);
+    book.href = option.booking_url;
+    book.target = "_blank";
+    book.rel = "noopener noreferrer";
+    book.setAttribute("aria-label", `Book on ${option.provider} (opens in a new tab): ${describe(option)}`);
+    source.append(" · ", book);
+  }
   article.append(source);
 
   if (picker) {
@@ -582,7 +591,12 @@ async function main() {
     ...option,
     group: groupPrice(option, travellers),
   }));
-  $("#demo-banner").hidden = !options.some((option) => option.is_demo);
+  const demo = options.filter((option) => option.is_demo).length;
+  $("#demo-banner").hidden = demo === 0;
+  // Real providers replace the demo one mode at a time, so a search can mix both.
+  $("#demo-banner-text").textContent = demo === options.length
+    ? "These options are invented for the demo. Prices and times are not real."
+    : "Options marked Demo data are invented for the demo. The others are real quotes.";
   const roundTrip = result.search.trip_type === "round_trip";
   if (!roundTrip) renderCheapest(options, travellers);
   $("#results").hidden = false;

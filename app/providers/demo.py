@@ -5,6 +5,7 @@ local and repeat every day; fares are per traveller and are added up for the gro
 cover another route, add its two files.
 """
 
+from collections.abc import Iterable
 from datetime import UTC, date, datetime, time, timedelta
 from decimal import Decimal
 from functools import lru_cache
@@ -72,11 +73,17 @@ class DemoProvider:
     # Its answers cost nothing and depend on the date of the search, so they are not cached.
     cacheable = False
 
+    def __init__(self, modes: Iterable[Mode] = ("flight", "coach", "train")) -> None:
+        # The modes it still answers for: a real provider takes a mode over (decision 14).
+        self.modes = frozenset(modes)
+
     async def search(self, search: SearchRequest, direction: Direction) -> list[ProviderOption]:
         leg = leg_of(search, direction)
         quoted_at = datetime.now(UTC)
         options = []
         for item in _load(leg.origin.id, leg.destination.id):
+            if item.mode not in self.modes:
+                continue
             depart_at = _local(leg.date, item.depart)
             arrive_at = _local(leg.date + timedelta(days=item.arrive_days_later), item.arrive)
             fares = item.fares_eur
