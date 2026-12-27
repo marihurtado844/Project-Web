@@ -22,6 +22,7 @@ alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port $PORT --proxy
 1. `alembic upgrade head` brings the Neon schema up to date. If a migration fails, the new version does not start and Render keeps the previous one running.
 2. `uvicorn` listens on the port Render gives in `$PORT`. `--proxy-headers` makes it trust Render's `X-Forwarded-*` headers, because Render terminates HTTPS in front of the app.
    - The search limit does not take the visitor's IP from `X-Forwarded-For`. Render only appends to that header, so a visitor could write its first entry. The app reads `CF-Connecting-IP`, which Cloudflare (in front of Render) sets itself (see decision 18).
+     Checked on the public URL on 2026-12-27: 20 searches in a row returned 201 and the 21st returned 429 with `Retry-After`. The same search with a made-up `X-Forwarded-For` also returned 429.
 
 ## Set it up from scratch
 
