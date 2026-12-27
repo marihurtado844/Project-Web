@@ -57,6 +57,7 @@ alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port $PORT --proxy
    | `SESSION_SECRET` | **Generate**, or the output of `python3 -c "import secrets; print(secrets.token_urlsafe(32))"` |
    | `ENV` | `production` (the session cookie gets the `Secure` flag) |
    | `SEARCH_LIMIT_PER_HOUR` | Optional. Searches per visitor IP or signed-in user per hour. Default `20`. |
+   | `PROVIDER_CACHE_TTL_MINUTES` | Optional. Minutes a provider's answer is reused for the same trip. Default `60`. |
    | `PYTHON_VERSION` | `3.13.5` |
 
    The app accepts Neon's `postgresql://` URL as is; `app/db.py` switches it to the psycopg 3 driver.

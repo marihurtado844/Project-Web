@@ -69,6 +69,8 @@ def _local(day: date, at: time) -> datetime:
 class DemoProvider:
     # Shown as the source of each option.
     name = "Demo data"
+    # Its answers cost nothing and depend on the date of the search, so they are not cached.
+    cacheable = False
 
     async def search(self, search: SearchRequest, direction: Direction) -> list[ProviderOption]:
         leg = leg_of(search, direction)

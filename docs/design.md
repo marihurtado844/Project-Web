@@ -65,7 +65,7 @@ See the table in README section 4. Rules that are not obvious from the columns:
 
 ## Providers
 
-Every provider implements one interface: it takes a search and a direction and returns normalized options. The demo provider reads fixtures. The real providers (SerpApi, BlaBlaCar Bus, Transitous) replace it one at a time. A cache keyed by provider, places, date, direction, travellers and currency sits in front of them so repeated searches do not use the quota.
+Every provider implements one interface: it takes a search and a direction and returns normalized options. The demo provider reads fixtures. The real providers (SerpApi, BlaBlaCar Bus, Transitous) replace it one at a time. A cache keyed by provider, places, date, direction, travellers and currency sits in front of them so repeated searches do not use the quota. It is the `provider_cache` table (decision 19): a provider is asked only for the directions without a fresh answer, and a round trip can reuse a cached outbound.
 
 ## Errors
 
