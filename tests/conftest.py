@@ -13,7 +13,9 @@ from fastapi.testclient import TestClient  # noqa: E402
 from sqlalchemy.orm import Session, sessionmaker  # noqa: E402
 
 from app.db import Base, create_db_engine, get_db  # noqa: E402
+from app.config import get_settings  # noqa: E402
 from app.main import app as default_app  # noqa: E402
+from app.rate_limit import RateLimiter  # noqa: E402
 
 
 @pytest.fixture
@@ -32,6 +34,8 @@ def app(db_session_factory: sessionmaker[Session]) -> Iterator[FastAPI]:
             yield db
 
     default_app.dependency_overrides[get_db] = override_get_db
+    # A fresh search limit for each test, so counts do not leak between tests.
+    default_app.state.search_limiter = RateLimiter(get_settings().search_limit_per_hour)
     yield default_app
     default_app.dependency_overrides.clear()
 

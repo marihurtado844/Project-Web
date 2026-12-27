@@ -4,6 +4,7 @@ from starlette.middleware.sessions import SessionMiddleware
 
 from app.config import Settings, get_settings
 from app.errors import register_error_handlers
+from app.rate_limit import RateLimiter
 from app.routers import auth, cities, health, pages, searches
 from app.routers.pages import STATIC_DIR
 from app.security import SecurityHeadersMiddleware
@@ -14,6 +15,7 @@ SESSION_MAX_AGE = 14 * 24 * 60 * 60  # 14 days, in seconds
 
 def create_app(settings: Settings) -> FastAPI:
     app = FastAPI(title="Project-Web")
+    app.state.search_limiter = RateLimiter(settings.search_limit_per_hour)
 
     # Signed (not encrypted) cookie holding only {"user_id": ...}; see docs/decisions.md.
     app.add_middleware(
