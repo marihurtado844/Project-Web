@@ -61,3 +61,14 @@ def get_current_user(request: Request, db: Annotated[Session, Depends(get_db)]) 
 
 
 CurrentUser = Annotated[User, Depends(get_current_user)]
+
+
+def get_optional_user(request: Request, db: Annotated[Session, Depends(get_db)]) -> User | None:
+    """Dependency for public routes: the logged-in user, or None for a visitor."""
+    try:
+        return get_current_user(request, db)
+    except NotLoggedInError:
+        return None
+
+
+OptionalUser = Annotated[User | None, Depends(get_optional_user)]

@@ -138,3 +138,45 @@ class SearchRequest(BaseModel):
         if self.adults + self.children + self.infants > MAX_TRAVELLERS:
             raise _invalid(f"A search can have at most {MAX_TRAVELLERS} travellers.")
         return self
+
+
+def _as_utc(value: datetime) -> datetime:
+    # SQLite drops the timezone; the database stores UTC, so say so explicitly.
+    return value.replace(tzinfo=UTC) if value.tzinfo is None else value.astimezone(UTC)
+
+
+class TravelOptionOut(BaseModel):
+    """One option of a search, as the results page reads it."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    direction: Literal["outbound", "return"]
+    mode: Literal["flight", "coach", "train"]
+    provider: str
+    carrier: str | None
+    origin_place: str
+    destination_place: str
+    depart_at: datetime
+    arrive_at: datetime
+    duration_min: int
+    stops: int
+    # A JSON number, so the page can sort by price; null when the provider gives none.
+    price_total_eur: float | None
+    fare_basis: Literal["group_total", "per_person", "unknown"]
+    co2_kg: float | None
+    booking_url: str | None
+    quoted_at: datetime
+    is_demo: bool
+
+    @field_validator("depart_at", "arrive_at", "quoted_at")
+    @classmethod
+    def _assume_utc(cls, value: datetime) -> datetime:
+        return _as_utc(value)
+
+
+class SearchResultOut(BaseModel):
+    """The answer to POST /api/searches: the saved search and its options, outbound first."""
+
+    search_id: int
+    options: list[TravelOptionOut]
