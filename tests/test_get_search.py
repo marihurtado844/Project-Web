@@ -51,8 +51,8 @@ def test_owner_gets_the_search_and_its_options(client: TestClient) -> None:
     assert response.status_code == 200
     body = response.json()
     assert body["search_id"] == created["search_id"]
-    # Same options, same order (outbound first), same values as when the search was made.
-    assert body["options"] == created["options"]
+    # The same answer as when the search was made: same options, same order.
+    assert body == created
     search = body["search"]
     assert search["id"] == created["search_id"]
     assert {key: search[key] for key in ROUND_TRIP} == ROUND_TRIP

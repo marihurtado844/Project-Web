@@ -57,6 +57,10 @@ def test_visitor_search_is_saved_without_a_user(
         assert search.adults == 2 and search.children == 1
         saved_ids = {option.id for option in search.options}
     assert saved_ids == {option["id"] for option in body["options"]}
+    # The search comes back too, for the summary line of the results page.
+    assert body["search"]["id"] == body["search_id"]
+    assert body["search"]["origin_city"] == "zaragoza"
+    assert body["search"]["return_date"] is None
 
 
 def test_signed_in_search_is_linked_to_the_user(

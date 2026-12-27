@@ -206,7 +206,7 @@ class SearchOut(BaseModel):
 
 
 class SearchDetailOut(SearchResultOut):
-    """The answer to GET /api/searches/{id}: what POST returns, plus the search itself,
-    so the results page reads both the same way."""
+    """The answer to POST /api/searches and GET /api/searches/{id}: the search as it was
+    entered and its options, so the results page reads both the same way."""
 
     search: SearchOut

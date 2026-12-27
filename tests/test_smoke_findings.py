@@ -6,7 +6,7 @@ from fastapi.testclient import TestClient
 from app.config import Settings
 from app.main import create_app
 
-PAGES = ["/", "/my-searches", "/login", "/register"]
+PAGES = ["/", "/my-searches", "/results", "/login", "/register"]
 
 
 # Issue #28: HEAD returned 405.
