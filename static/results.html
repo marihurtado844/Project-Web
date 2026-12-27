@@ -52,6 +52,13 @@
       <span id="demo-banner-text">These options are invented for the demo. Prices and times are not real.</span>
     </p>
 
+    <!-- One line per provider that did not find options, with "Try again" when it may work. -->
+    <section id="provider-status" class="provider-status" aria-labelledby="provider-status-title" hidden>
+      <h2 id="provider-status-title" class="visually-hidden">Sources that did not find options</h2>
+      <ul id="provider-status-list"></ul>
+      <p id="retry-message" class="retry-message" aria-live="polite"></p>
+    </section>
+
     <section id="cheapest-banner" class="cheapest-banner" aria-label="Cheapest option" hidden></section>
 
     <div id="results" class="results" hidden></div>

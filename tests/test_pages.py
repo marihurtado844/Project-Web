@@ -246,3 +246,17 @@ def test_results_cards_link_to_the_provider_safely(client: TestClient) -> None:
 def test_demo_banner_says_when_only_some_options_are_demo(client: TestClient) -> None:
     assert 'id="demo-banner-text"' in client.get("/results").text
     assert "The others are real quotes." in client.get("/static/js/results.js").text
+
+
+def test_results_page_shows_provider_status_with_retry(client: TestClient) -> None:
+    html = client.get("/results").text
+    script = client.get("/static/js/results.js").text
+
+    assert 'id="provider-status"' in html and 'id="retry-message" class="retry-message" aria-live="polite"' in html
+    assert "/retry`, { method: \"POST\" }" in script
+    # Every status the API can give has a message; only timeout and error offer a retry.
+    for status in ("timeout", "error", "quota_exhausted", "no_coverage", "no_results"):
+        assert f"{status}: (p, d) =>" in script
+    assert 'new Set(["timeout", "error"])' in script
+    # A second click while the retry is on its way sends nothing.
+    assert 'whileBusy(button, "Asking…"' in script

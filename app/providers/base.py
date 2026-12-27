@@ -46,13 +46,38 @@ class ProviderOption(BaseModel):
     is_demo: bool = False
 
 
+ProviderStatus = Literal["ok", "no_results", "no_coverage", "timeout", "quota_exhausted", "error"]
+
+
 class ProviderError(Exception):
-    """A provider could not answer (timeout, HTTP error, quota). The search goes on without it."""
+    """A provider could not answer. The search goes on without it (decision 3).
+
+    The subclasses say why, as the status the results page shows. `reason` is for the logs
+    only: it never reaches the browser.
+    """
+
+    status: ProviderStatus = "error"
 
     def __init__(self, provider: str, reason: str) -> None:
         self.provider = provider
         self.reason = reason
         super().__init__(f"{provider}: {reason}")
+
+
+class ProviderTimeout(ProviderError):
+    status = "timeout"
+
+
+class QuotaExhausted(ProviderError):
+    """The provider's own quota (for example SerpApi's monthly searches) is spent."""
+
+    status = "quota_exhausted"
+
+
+class NoCoverage(ProviderError):
+    """The provider does not serve these cities (for example no coach stop)."""
+
+    status = "no_coverage"
 
 
 class TravelProvider(Protocol):

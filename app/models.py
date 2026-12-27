@@ -88,6 +88,11 @@ class Search(Base):
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
     )
+    # How each provider did for each direction:
+    # [{"provider": "Google Flights", "direction": "outbound", "status": "timeout"}, ...]
+    provider_status: Mapped[list[dict]] = mapped_column(
+        JSON, default=list, server_default=text("'[]'")
+    )
 
     options: Mapped[list["TravelOption"]] = relationship(
         back_populates="search",

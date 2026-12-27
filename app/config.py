@@ -21,6 +21,8 @@ class Settings(BaseSettings):
     search_limit_per_hour: int = Field(default=20, ge=1)
     # How long a provider's answer is reused for the same trip (flights and coaches).
     provider_cache_ttl_minutes: int = Field(default=60, ge=1)
+    # Seconds each provider gets for one direction; past it, its status is "timeout".
+    provider_timeout_seconds: float = Field(default=20.0, gt=0)
     # Without a key the demo provider answers for flights too (local development, tests).
     # SerpApi took 3.7-6.8 s to process the searches of #49, plus the network.
     serpapi_api_key: SecretStr | None = None

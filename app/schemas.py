@@ -216,8 +216,26 @@ class SearchUpdate(BaseModel):
     is_saved: StrictBool
 
 
+class ProviderStatusOut(BaseModel):
+    """How one provider did for one direction of a search."""
+
+    provider: str
+    direction: Literal["outbound", "return"]
+    status: Literal["ok", "no_results", "no_coverage", "timeout", "quota_exhausted", "error"] = Field(
+        description=(
+            "`ok`: options found · `no_results`: it answered with none · `no_coverage`: it does "
+            "not serve these cities · `timeout`: no answer in time · `quota_exhausted`: its "
+            "monthly searches are spent · `error`: it failed. `timeout` and `error` can be "
+            "asked again with POST /api/searches/{id}/retry."
+        )
+    )
+
+
 class SearchDetailOut(SearchResultOut):
     """The answer to POST /api/searches and GET /api/searches/{id}: the search as it was
     entered and its options, so the results page reads both the same way."""
 
     search: SearchOut
+    providers: list[ProviderStatusOut] = Field(
+        default_factory=list, description="Each provider's status, per direction."
+    )

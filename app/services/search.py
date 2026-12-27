@@ -2,17 +2,28 @@
 
 import asyncio
 import logging
-from collections.abc import Sequence
+from collections.abc import Collection, Sequence
+from dataclasses import dataclass, field
 
 from sqlalchemy.orm import Session
 from starlette.concurrency import run_in_threadpool
 
 from app.models import Search, TravelOption
-from app.providers.base import Direction, ProviderError, ProviderOption, TravelProvider
+from app.providers.base import (
+    Direction,
+    ProviderError,
+    ProviderOption,
+    ProviderStatus,
+    ProviderTimeout,
+    TravelProvider,
+)
 from app.schemas import SearchRequest
 from app.services.provider_cache import ProviderCache, cache_key
 
 logger = logging.getLogger(__name__)
+
+# Seconds each provider gets for one direction, unless the app sets another value.
+DEFAULT_TIMEOUT = 20.0
 
 
 def directions_of(search: SearchRequest) -> tuple[Direction, ...]:
@@ -20,18 +31,49 @@ def directions_of(search: SearchRequest) -> tuple[Direction, ...]:
     return ("outbound", "return") if search.trip_type == "round_trip" else ("outbound",)
 
 
+# Statuses worth asking again: the provider may answer next time.
+RETRYABLE: frozenset[ProviderStatus] = frozenset({"timeout", "error"})
+
+
+@dataclass(frozen=True)
+class Collected:
+    """Every option found, and how each provider did for each direction."""
+
+    options: list[ProviderOption]
+    statuses: list[dict[str, str]] = field(default_factory=list)
+
+
+async def _ask(
+    provider: TravelProvider, search: SearchRequest, direction: Direction, timeout: float
+) -> list[ProviderOption]:
+    try:
+        return await asyncio.wait_for(provider.search(search, direction), timeout)
+    except TimeoutError:
+        raise ProviderTimeout(provider.name, f"no answer within {timeout:g} s") from None
+
+
 async def collect_options(
     search: SearchRequest,
     providers: Sequence[TravelProvider],
     cache: ProviderCache | None = None,
-) -> list[ProviderOption]:
-    """Every option of every provider, outbound first, in provider order within a direction.
+    *,
+    timeout: float = DEFAULT_TIMEOUT,
+    only: Collection[tuple[str, Direction]] | None = None,
+) -> Collected:
+    """Asks every provider for every direction at the same time, each within `timeout`.
 
-    With a cache, a provider is asked only for the directions it has no fresh answer for,
-    and its new answers are stored. Providers with `cacheable = False` are always asked.
-    A provider that raises ProviderError adds no options and nothing is cached for it.
+    Options come outbound first, in provider order within a direction. With a cache, a
+    provider is asked only for the directions it has no fresh answer for, and its new
+    answers are stored. Providers with `cacheable = False` are always asked. A provider
+    that fails adds no options, nothing is cached for it, and its status says why.
+    `only` limits the work to some (provider name, direction) pairs, for a retry.
     """
-    jobs = [(direction, provider) for direction in directions_of(search) for provider in providers]
+    jobs = [
+        (direction, provider)
+        for direction in directions_of(search)
+        for provider in providers
+        if only is None or (provider.name, direction) in only
+    ]
     keys = {
         i: cache_key(provider.name, search, direction)
         for i, (direction, provider) in enumerate(jobs)
@@ -42,32 +84,55 @@ async def collect_options(
 
     misses = [i for i in range(len(jobs)) if i not in keys or keys[i] not in cached]
     results: list[list[ProviderOption]] = [cached.get(keys.get(i, ""), []) for i in range(len(jobs))]
+    status: list[ProviderStatus] = ["ok" if results[i] else "no_results" for i in range(len(jobs))]
     answers = await asyncio.gather(
-        *(jobs[i][1].search(search, jobs[i][0]) for i in misses), return_exceptions=True
+        *(_ask(jobs[i][1], search, jobs[i][0], timeout) for i in misses), return_exceptions=True
     )
-    failed = set()
     for i, answer in zip(misses, answers, strict=True):
         if isinstance(answer, ProviderError):
-            # Partial results are allowed (decision 3); showing the failure is issue #53.
             logger.warning("Provider failed, searching without it: %s", answer)
-            failed.add(i)
+            status[i] = answer.status
         elif isinstance(answer, BaseException):
             raise answer  # A bug, not a provider problem.
         else:
             results[i] = answer
+            status[i] = "ok" if answer else "no_results"
 
-    fresh = {keys[i]: (jobs[i][1].name, results[i]) for i in misses if i in keys and i not in failed}
+    fresh = {
+        keys[i]: (jobs[i][1].name, results[i])
+        for i in misses
+        if i in keys and status[i] in ("ok", "no_results")
+    }
     if cache is not None and fresh:
         await run_in_threadpool(cache.put_many, fresh)
-    return [option for options in results for option in options]
+    return Collected(
+        options=[option for options in results for option in options],
+        statuses=[
+            {"provider": provider.name, "direction": direction, "status": status[i]}
+            for i, (direction, provider) in enumerate(jobs)
+        ],
+    )
 
 
 def save_search(
-    db: Session, search: SearchRequest, options: Sequence[ProviderOption], user_id: int | None
+    db: Session, search: SearchRequest, collected: Collected, user_id: int | None
 ) -> Search:
-    """Save the search and its options in one transaction. user_id is None for a visitor."""
-    row = Search(**search.model_dump(), user_id=user_id)
-    row.options = [TravelOption(**option.model_dump()) for option in options]
+    """Save the search, its options and the providers' statuses in one transaction.
+    user_id is None for a visitor."""
+    row = Search(**search.model_dump(), user_id=user_id, provider_status=collected.statuses)
+    row.options = [TravelOption(**option.model_dump()) for option in collected.options]
     db.add(row)
     db.commit()
+    return row
+
+
+def merge_retry(db: Session, row: Search, collected: Collected) -> Search:
+    """Adds a retry's options to a saved search and replaces the retried statuses."""
+    retried = {(s["provider"], s["direction"]): s for s in collected.statuses}
+    row.provider_status = [
+        retried.get((s["provider"], s["direction"]), s) for s in row.provider_status
+    ]
+    row.options.extend(TravelOption(**option.model_dump()) for option in collected.options)
+    db.commit()
+    db.refresh(row)
     return row

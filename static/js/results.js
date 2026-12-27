@@ -7,6 +7,8 @@ import {
 import { currentUser } from "./nav.js";
 
 const LAST_SEARCH_KEY = "lastSearch";
+// Said after the page reloads with a retry's answer.
+const RETRY_NOTICE_KEY = "retryNotice";
 
 const MODES = { flight: "Flight", coach: "Coach", train: "Train" };
 
@@ -511,6 +513,95 @@ function setupSave(result, fromStorage) {
   });
 }
 
+// ---------------------------------------------------------------------------
+// Provider status: a short line for each provider that found nothing, with
+// "Try again" for the ones that may answer next time (timeout, error).
+// ---------------------------------------------------------------------------
+
+const RETRYABLE = new Set(["timeout", "error"]);
+const STATUS_TEXT = {
+  timeout: (p, d) => `${p} did not answer in time${d}.`,
+  error: (p, d) => `${p} could not be reached${d}.`,
+  quota_exhausted: (p, d) =>
+    `${p} has used up its searches for this month${d}, so its options are missing.`,
+  no_coverage: (p, d) => `${p} does not cover this route${d}.`,
+  no_results: (p, d) => `${p} found no options${d}.`,
+};
+
+/** [{provider, status, directions}] for every status but "ok", one entry per provider
+ * and status, in the order the API gave them. */
+function problems(statuses) {
+  const grouped = new Map();
+  for (const { provider, direction, status } of statuses ?? []) {
+    if (status === "ok" || !STATUS_TEXT[status]) continue;
+    const key = `${provider}\u0000${status}`;
+    if (!grouped.has(key)) grouped.set(key, { provider, status, directions: [] });
+    grouped.get(key).directions.push(direction);
+  }
+  return [...grouped.values()];
+}
+
+function directionText(directions, roundTrip) {
+  // Said only when one direction of a round trip is affected.
+  if (!roundTrip || directions.length !== 1) return "";
+  return directions[0] === "return" ? " for the return" : " for the outbound";
+}
+
+function renderProviderStatus(result, fromStorage) {
+  const list = problems(result.providers);
+  $("#provider-status").hidden = list.length === 0;
+  const roundTrip = result.search.trip_type === "round_trip";
+  $("#provider-status-list").replaceChildren(
+    ...list.map(({ provider, status, directions }) => {
+      const item = el("li", `status-${status}`);
+      item.append(el("span", "", STATUS_TEXT[status](provider, directionText(directions, roundTrip))));
+      if (RETRYABLE.has(status)) {
+        const retry = el("button", "secondary retry", "Try again");
+        retry.type = "button";
+        retry.setAttribute("aria-label", `Ask ${provider} again`);
+        retry.addEventListener("click", () => retrySearch(retry, result, fromStorage));
+        item.append(retry);
+      }
+      return item;
+    }),
+  );
+  return list;
+}
+
+function retrySearch(button, result, fromStorage) {
+  // whileBusy ignores clicks while the request is on its way: no duplicate requests.
+  whileBusy(button, "Asking…", async () => {
+    $("#retry-message").textContent = "";
+    try {
+      const updated = await api(`/api/searches/${result.search_id}/retry`, { method: "POST" });
+      const added = updated.options.length - result.options.length;
+      const stillFailing = problems(updated.providers).some((p) => RETRYABLE.has(p.status));
+      sessionStorage.setItem(
+        RETRY_NOTICE_KEY,
+        added > 0
+          ? `Asked again: ${plural(added, "new option", "new options")} added.`
+          : stillFailing
+            ? "Asked again, but the source still did not answer. Try again later."
+            : "Asked again: no new options.",
+      );
+      if (fromStorage) sessionStorage.setItem(LAST_SEARCH_KEY, JSON.stringify(updated));
+      // The simplest way to show the new options everywhere: draw the page again.
+      window.location.reload();
+    } catch (error) {
+      $("#retry-message").textContent = error.message;
+    }
+  });
+}
+
+function showRetryNotice() {
+  const notice = sessionStorage.getItem(RETRY_NOTICE_KEY);
+  if (!notice) return;
+  sessionStorage.removeItem(RETRY_NOTICE_KEY);
+  const alert = $("#page-alert");
+  alert.className = "alert success";
+  alert.textContent = notice;
+}
+
 function showEmpty(title, text, linkText) {
   $("#empty-title").textContent = title;
   $("#empty-text").textContent = text;
@@ -578,10 +669,14 @@ async function main() {
   const { result, fromStorage } = loaded;
   renderSummary(result.search, await cityNames);
   setupSave(result, fromStorage);
+  showRetryNotice();
+  const failing = renderProviderStatus(result, fromStorage).some((p) => RETRYABLE.has(p.status));
   if (result.options.length === 0) {
     showEmpty(
       "No options found",
-      "No flights, coaches or trains were found for this trip. Try another date or route.",
+      failing
+        ? "Some sources did not answer. Try them again above, or change the search."
+        : "No flights, coaches or trains were found for this trip. Try another date or route.",
       "Change search",
     );
     return;

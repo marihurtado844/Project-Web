@@ -60,7 +60,7 @@ def test_migration_creates_both_tables(migrated_url: str) -> None:  # noqa: F811
 
     assert searches == {
         "id", "user_id", "origin_city", "destination_city", "trip_type", "departure_date",
-        "return_date", "adults", "children", "infants", "is_saved", "created_at",
+        "return_date", "adults", "children", "infants", "is_saved", "created_at", "provider_status",
     }
     assert options == {
         "id", "search_id", "direction", "mode", "provider", "carrier", "origin_place",

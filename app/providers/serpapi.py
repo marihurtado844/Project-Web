@@ -13,7 +13,14 @@ from typing import Any
 import httpx2
 from pydantic import ValidationError
 
-from app.providers.base import Direction, ProviderError, ProviderOption, leg_of
+from app.providers.base import (
+    Direction,
+    ProviderError,
+    ProviderOption,
+    ProviderTimeout,
+    QuotaExhausted,
+    leg_of,
+)
 from app.schemas import TRIP_TIMEZONE, SearchRequest
 
 logger = logging.getLogger(__name__)
@@ -21,6 +28,8 @@ logger = logging.getLogger(__name__)
 URL = "https://serpapi.com/search.json"
 # Google Flights answers with this "error" when a route has no flights: not a failure.
 NO_RESULTS = "hasn't returned any results"
+# SerpApi's answer when the plan's searches are spent ("Your account has run out of searches.").
+OUT_OF_SEARCHES = "run out of searches"
 
 
 def _local_time(value: str) -> datetime:
@@ -119,7 +128,7 @@ class SerpApiProvider:
                 response = await client.get(URL, params=params)
             answer = response.json()
         except httpx2.TimeoutException:
-            raise ProviderError(self.name, f"no answer within {self._timeout:g} s") from None
+            raise ProviderTimeout(self.name, f"no answer within {self._timeout:g} s") from None
         except (httpx2.HTTPError, ValueError) as error:
             # Never str(error): an httpx error message can contain the URL, with the key.
             raise ProviderError(self.name, f"request failed ({type(error).__name__})") from None
@@ -128,6 +137,8 @@ class SerpApiProvider:
         if error:
             if NO_RESULTS in str(error):
                 return []
+            if OUT_OF_SEARCHES in str(error) or response.status_code == 429:
+                raise QuotaExhausted(self.name, f"HTTP {response.status_code}: {error}")
             raise ProviderError(self.name, f"HTTP {response.status_code}: {error}")
         if response.status_code != 200:
             raise ProviderError(self.name, f"HTTP {response.status_code}")

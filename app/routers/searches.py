@@ -19,7 +19,7 @@ from app.providers.base import TravelProvider
 from app.config import Settings
 from app.providers.demo import DemoProvider
 from app.providers.serpapi import SerpApiProvider
-from app.models import Search
+from app.models import Search, User
 from app.rate_limit import RateLimiter, client_ip
 from app.schemas import (
     SearchDetailOut,
@@ -29,7 +29,7 @@ from app.schemas import (
     TravelOptionOut,
 )
 from app.services.provider_cache import ProviderCache
-from app.services.search import collect_options, save_search
+from app.services.search import RETRYABLE, collect_options, merge_retry, save_search
 
 router = APIRouter(prefix="/searches", tags=["searches"])
 
@@ -92,16 +92,67 @@ async def create_search(
     request: Request,
 ) -> SearchDetailOut:
     # Checked here, after the body is valid, so a mistyped form does not use up a search.
+    _count_search(limiter, user, request)
+    collected = await collect_options(
+        body, providers, cache, timeout=request.app.state.provider_timeout
+    )
+    # The session is synchronous, so the database work runs off the event loop.
+    search = await run_in_threadpool(
+        save_search, db, body, collected, user.id if user is not None else None
+    )
+    return _detail(search)
+
+
+@router.post(
+    "/{search_id}/retry",
+    response_model=SearchDetailOut,
+    summary="Ask the providers that failed again",
+    description=(
+        "Asks again only the providers whose status is `timeout` or `error`, adds their "
+        "options to the search and updates their status. Counts as a search for the hourly "
+        "limit. A signed-in user's search can be retried only by that user (others get 404); "
+        "a search made without an account can be retried from the results page that shows it."
+    ),
+    responses={
+        **error_responses(SearchNotFoundError, TooManySearchesError),
+        **VALIDATION_RESPONSE,
+    },
+)
+async def retry_search(
+    search_id: int,
+    user: OptionalUser,
+    db: DB,
+    providers: Providers,
+    limiter: Limiter,
+    cache: Cache,
+    request: Request,
+) -> SearchDetailOut:
+    search = await run_in_threadpool(db.get, Search, search_id)
+    if search is None or (search.user_id is not None and (user is None or user.id != search.user_id)):
+        raise SearchNotFoundError
+    failed = {
+        (s["provider"], s["direction"]) for s in search.provider_status if s["status"] in RETRYABLE
+    }
+    if not failed:
+        return _detail(search)
+    _count_search(limiter, user, request)
+    # Rebuilt without validation: it was valid when saved, even if its date has passed since.
+    body = SearchRequest.model_construct(
+        **{name: getattr(search, name) for name in SearchRequest.model_fields}
+    )
+    collected = await collect_options(
+        body, providers, cache, timeout=request.app.state.provider_timeout, only=failed
+    )
+    search = await run_in_threadpool(merge_retry, db, search, collected)
+    return _detail(search)
+
+
+def _count_search(limiter: RateLimiter, user: User | None, request: Request) -> None:
+    """One more search for the hourly limit: per user when signed in, else per IP."""
     key = f"user:{user.id}" if user is not None else f"ip:{client_ip(request)}"
     retry_after = limiter.hit(key)
     if retry_after is not None:
         raise TooManySearchesError(retry_after)
-    options = await collect_options(body, providers, cache)
-    # The session is synchronous, so the database work runs off the event loop.
-    search = await run_in_threadpool(
-        save_search, db, body, options, user.id if user is not None else None
-    )
-    return _detail(search)
 
 
 @router.get(
@@ -168,4 +219,5 @@ def _detail(search: Search) -> SearchDetailOut:
         search_id=search.id,
         search=SearchOut.model_validate(search),
         options=[TravelOptionOut.model_validate(option) for option in search.options],
+        providers=search.provider_status or [],
     )
