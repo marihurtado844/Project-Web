@@ -107,6 +107,79 @@ def test_pages_are_not_in_the_api_docs(client: TestClient) -> None:
     assert not {"/", "/my-searches", "/results", "/login", "/register"} & set(paths)
 
 
+def test_search_form_has_a_label_for_every_field(client: TestClient) -> None:
+    page = parse(client, "/")
+
+    assert set(page.inputs) == {"trip-round", "trip-one-way", "origin", "destination",
+                                "departure", "return"}
+    for field_id in page.inputs:
+        assert field_id in page.label_for, f"<input id={field_id}> has no <label for>"
+    assert page.inputs["departure"]["type"] == page.inputs["return"]["type"] == "date"
+
+
+def test_city_fields_are_comboboxes_with_a_list(client: TestClient) -> None:
+    page = parse(client, "/")
+
+    for field_id in ("origin", "destination"):
+        field = page.inputs[field_id]
+        assert field["role"] == "combobox"
+        assert field["aria-controls"] == f"{field_id}-list"
+        assert field["aria-expanded"] == "false"
+        assert field["autocomplete"] == "off"
+
+
+def test_travellers_dropdown_has_named_buttons(client: TestClient) -> None:
+    page = parse(client, "/")
+    names = {b.get("aria-label") for b in page.buttons}
+
+    toggle = next(b for b in page.buttons if b.get("id") == "travellers-button")
+    assert toggle["aria-expanded"] == "false"
+    assert toggle["aria-controls"] == "travellers-panel"
+    for kind in ("adults", "children", "infants"):
+        assert {f"Fewer {kind}", f"More {kind}"} <= names
+
+
+def test_home_has_a_swap_button_and_a_decorative_map(client: TestClient) -> None:
+    page = parse(client, "/")
+    html = client.get("/").text
+
+    swap = next(b for b in page.buttons if b.get("id") == "swap")
+    assert swap["type"] == "button"
+    assert swap["aria-label"] == "Swap origin and destination"
+    assert '<svg class="route-map" aria-hidden="true"' in html
+
+
+def test_home_form_opens_the_results_page(client: TestClient) -> None:
+    script = client.get("/static/js/home.js").text
+
+    assert 'sessionStorage.setItem("lastSearch"' in script
+    assert 'window.location.assign("/results")' in script
+    # The results page's "Edit search" link fills the form in again.
+    for name in ("origin", "destination", "trip_type", "departure", "return",
+                 "adults", "children", "infants"):
+        assert f'"{name}"' in script
+
+
+def test_font_is_self_hosted(client: TestClient) -> None:
+    # The CSP allows only 'self', so the font cannot come from a font service.
+    css = client.get("/static/css/style.css").text
+    font = client.get("/static/fonts/inter-latin.woff2")
+
+    assert 'url("/static/fonts/inter-latin.woff2")' in css
+    assert font.status_code == 200
+    assert font.content[:4] == b"wOF2"
+    assert "googleapis" not in css
+
+
+def test_every_field_error_has_a_place_on_the_form(client: TestClient) -> None:
+    # home.js shows the error of field X in #X-error, and links it with aria-describedby.
+    html = client.get("/").text
+
+    for control in ("origin", "destination", "departure", "return", "travellers-button"):
+        assert f'id="{control}-error"' in html
+        assert f'aria-describedby="{control}-error"' in html
+
+
 def test_results_page_has_sort_tabs_and_an_edit_link(client: TestClient) -> None:
     html = client.get("/results").text
     page = parse(client, "/results")

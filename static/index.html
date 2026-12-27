@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Search trips · Project-Web</title>
+  <title>Find your trip · Project-Web</title>
   <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/static/css/style.css">
   <script type="module" src="/static/js/nav.js"></script>
@@ -12,26 +12,170 @@
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header">
-    <a class="brand" href="/">Project-Web</a>
-    <nav class="site-nav" aria-label="Account">
-      <ul id="nav-signed-out" hidden>
-        <li><a href="/login">Log in</a></li>
-        <li><a href="/register">Register</a></li>
-      </ul>
-      <div id="nav-signed-in" hidden>
-        <span class="who">Signed in as <strong id="user-email"></strong></span>
-        <ul>
-          <li><a href="/my-searches">My searches</a></li>
-          <li><button type="button" class="secondary" id="logout">Log out</button></li>
+    <div class="header-inner">
+      <a class="brand" href="/"><span class="brand-mark"><svg class="icon" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24"><path d="M3 17 10 7l4 6 3-4 4 8H3Z M10 7l2-3 3 4"/></svg></span>Project-Web</a>
+      <nav class="site-nav" aria-label="Account">
+        <ul id="nav-signed-out" hidden>
+          <li><a class="nav-link" href="/register">Register</a></li>
+          <li><a class="nav-button" href="/login"><svg class="icon" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z"/></svg>Log in</a></li>
         </ul>
-      </div>
-    </nav>
+        <div id="nav-signed-in" hidden>
+          <span class="who">Signed in as <strong id="user-email"></strong></span>
+          <ul>
+            <li><a class="nav-link" href="/my-searches"><svg class="icon" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24"><path d="M6 4h12v17l-6-4-6 4V4Z"/></svg>My searches</a></li>
+            <li><button type="button" class="secondary" id="logout">Log out</button></li>
+          </ul>
+        </div>
+      </nav>
+    </div>
   </header>
 
-  <main id="main" class="wide" tabindex="-1">
-    <div id="page-alert" class="alert" aria-live="polite"></div>
-    <h1>Where are you going?</h1>
-    <p>Compare flights, coaches and trains between Spain and Germany. No account needed.</p>
+  <main id="main" class="home" tabindex="-1">
+    <section class="hero">
+      <div class="hero-inner">
+        <svg class="route-map" aria-hidden="true" viewBox="0 0 590 260" fill="none">
+          <defs>
+            <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0v32" stroke="#395476" stroke-opacity=".34" stroke-dasharray="2 4"/></pattern>
+            <linearGradient id="fade"><stop stop-color="white" stop-opacity="0"/><stop offset=".24" stop-color="white"/><stop offset=".86" stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/></linearGradient>
+            <mask id="map-mask"><rect width="590" height="260" fill="url(#fade)"/></mask>
+          </defs>
+          <g mask="url(#map-mask)">
+            <rect width="590" height="260" fill="url(#grid)"/>
+            <g stroke="#577499" stroke-opacity=".65" stroke-width="1.05" fill="#183452" fill-opacity=".65" stroke-linejoin="round">
+              <path d="m150 153 19-6 23 5 16-5 15 3 20-1 25-11 14 1 12 15-13 9-18 1-9 17-16 9-12 20-19 8-20-3-10 9-25-7-6-14 11-17-7-10 3-13-15-2Z"/>
+              <path d="m244 65 17 5 9-11 14 1 8-17 10-2 16 11 8 12 16 4 8 19-7 15 6 17-12 9-10 15-21 2-12 9-12-15-14-1-25 11-14 1-7-15 5-22-11-12-21-5-6-12 17 4 13-4 7-16Z"/>
+              <path d="m329 40 10-13 13-1 7-14 18 7 14-7 21 7 8 16 16 5 1 15-10 8 8 14-8 11-16-3-12 11-16-2-9 10-16-5-9 3 1-15-8-19-16-4-8-12Z"/>
+              <path d="m349 102 9-3 16 5 9-10 16 2 12-11 16 3 8-11 22 5 7 11-13 6-12-3-12 12-11-2-19 13-21-3-7 8-13-5-7 2Z"/>
+              <path d="m327 143 10-15 12-9 7 2 13 5 7-10 21 3 12 12-7 13 11 15 21 9 12 18-4 10-13-7-9 3-13-18-17-7-15-20-13 1-9-9-17 10Z"/>
+              <path d="m271 35-15 6-16-5-5-10 9-8-3-13 17-10 9 13-4 11 12 5Zm-48 12-13-1-9-10 11-15 12 6-4 10Z"/>
+              <path d="m174 149-4 16 7 9-4 17-9 8-2 18m167-176-14 4-13-4m133-1 18-11 26 5 13 15-2 19-16 7-17 7m-29 52 17-13 24 2 15 21 18 6 11 23-23 7-13-8-20 3-13-16-21-9Z" fill="none"/>
+            </g>
+            <path d="M235 165Q275 62 395 82" stroke="#FF8B65" stroke-width="2.2" stroke-dasharray="4 6" stroke-linecap="round"/>
+            <circle cx="235" cy="165" r="12" fill="#FF6A3D" opacity=".16"/><circle cx="235" cy="165" r="5" fill="#FF6A3D" stroke="#ffe4d9" stroke-width="1.6"/>
+            <circle cx="395" cy="82" r="12" fill="#FF6A3D" opacity=".16"/><circle cx="395" cy="82" r="5" fill="#FF6A3D" stroke="#ffe4d9" stroke-width="1.6"/>
+            <g fill="#e0ebf9" font-size="11" font-weight="650" letter-spacing="1.2">
+              <text id="map-origin" x="223" y="186" text-anchor="end">SPAIN</text>
+              <text id="map-destination" x="412" y="77">GERMANY</text>
+            </g>
+          </g>
+        </svg>
+        <div class="hero-content">
+          <p class="eyebrow"><span aria-hidden="true"></span>Trip planner</p>
+          <h1>Find your way across Europe.</h1>
+          <p class="hero-lead">Compare flights, coaches and trains for your group trip between Spain and Germany. No account needed.</p>
+
+          <form id="search-form" class="search-form" novalidate>
+            <div id="page-alert" class="alert" aria-live="polite"></div>
+
+            <fieldset class="trip-type">
+              <legend class="visually-hidden">Trip type</legend>
+              <div class="toggle">
+                <input type="radio" id="trip-round" name="trip_type" value="round_trip" checked>
+                <label for="trip-round">Round trip</label>
+                <input type="radio" id="trip-one-way" name="trip_type" value="one_way">
+                <label for="trip-one-way">One way</label>
+              </div>
+            </fieldset>
+
+            <div class="search-grid">
+          <div class="field combo" id="origin-combo">
+            <div class="field-box">
+              <svg class="icon field-icon" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z M15 10a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"/></svg>
+              <span class="field-body">
+                <label for="origin">From</label>
+                <input id="origin" type="text" role="combobox" autocomplete="off" spellcheck="false"
+                       aria-autocomplete="list" aria-expanded="false" aria-controls="origin-list"
+                       aria-describedby="origin-error" placeholder="City">
+              </span>
+            </div>
+            <ul id="origin-list" class="combo-list" role="listbox" aria-label="Cities" tabindex="-1" hidden></ul>
+            <p id="origin-error" class="field-error"></p>
+          </div>
+          <button type="button" id="swap" class="swap" aria-label="Swap origin and destination"><svg class="icon" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"><path d="M3 8h17m-4-4 4 4-4 4m5 4H4m4-4-4 4 4 4"/></svg></button>
+          <div class="field combo" id="destination-combo">
+            <div class="field-box">
+              <svg class="icon field-icon" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z M15 10a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"/></svg>
+              <span class="field-body">
+                <label for="destination">To</label>
+                <input id="destination" type="text" role="combobox" autocomplete="off" spellcheck="false"
+                       aria-autocomplete="list" aria-expanded="false" aria-controls="destination-list"
+                       aria-describedby="destination-error" placeholder="City">
+              </span>
+            </div>
+            <ul id="destination-list" class="combo-list" role="listbox" aria-label="Cities" tabindex="-1" hidden></ul>
+            <p id="destination-error" class="field-error"></p>
+          </div>
+
+          <div class="dates">
+            <div class="field" id="departure-field">
+              <div class="field-box">
+                <svg class="icon field-icon" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24"><path d="M4 6h16v15H4V6Zm0 5h16M8 3v6m8-6v6"/></svg>
+                <span class="field-body">
+                  <label for="departure">Departure</label>
+                  <input id="departure" type="date" required aria-describedby="departure-error">
+                </span>
+              </div>
+              <p id="departure-error" class="field-error"></p>
+            </div>
+            <div class="field" id="return-field">
+              <div class="field-box">
+                <svg class="icon field-icon" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24"><path d="M4 6h16v15H4V6Zm0 5h16M8 3v6m8-6v6"/></svg>
+                <span class="field-body">
+                  <label for="return">Return</label>
+                  <input id="return" type="date" required aria-describedby="return-error">
+                </span>
+              </div>
+              <p id="return-error" class="field-error"></p>
+            </div>
+          </div>
+
+          <div class="field travellers">
+            <span class="visually-hidden" id="travellers-label">Travellers</span>
+            <button type="button" id="travellers-button" class="field-box select-button"
+                    aria-expanded="false" aria-controls="travellers-panel"
+                    aria-labelledby="travellers-label travellers-value"
+                    aria-describedby="travellers-button-error">
+              <svg class="icon field-icon" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z"/></svg>
+              <span class="field-body">
+                <span class="field-label" aria-hidden="true">Travellers</span>
+                <span class="field-value" id="travellers-value">1 adult</span>
+              </span>
+              <svg class="icon field-icon" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+            <div id="travellers-panel" class="travellers-panel" role="group"
+                 aria-labelledby="travellers-label" hidden>
+            <div class="stepper" data-kind="adults">
+              <span class="stepper-name" id="adults-name">Adults <span class="hint">12 or older</span></span>
+              <button type="button" class="step" data-step="-1" aria-label="Fewer adults">−</button>
+              <output id="adults" aria-labelledby="adults-name" aria-live="polite">1</output>
+              <button type="button" class="step" data-step="1" aria-label="More adults">+</button>
+            </div>
+            <div class="stepper" data-kind="children">
+              <span class="stepper-name" id="children-name">Children <span class="hint">2 to 11</span></span>
+              <button type="button" class="step" data-step="-1" aria-label="Fewer children">−</button>
+              <output id="children" aria-labelledby="children-name" aria-live="polite">0</output>
+              <button type="button" class="step" data-step="1" aria-label="More children">+</button>
+            </div>
+            <div class="stepper" data-kind="infants">
+              <span class="stepper-name" id="infants-name">Infants <span class="hint">under 2, on a lap</span></span>
+              <button type="button" class="step" data-step="-1" aria-label="Fewer infants">−</button>
+              <output id="infants" aria-labelledby="infants-name" aria-live="polite">0</output>
+              <button type="button" class="step" data-step="1" aria-label="More infants">+</button>
+            </div>
+              <p class="hint" id="travellers-rules">At least 1 adult, one adult per infant, up to 9 travellers.</p>
+              <button type="button" id="travellers-done" class="secondary">Done</button>
+            </div>
+            <p id="travellers-button-error" class="field-error"></p>
+          </div>
+
+          <div class="field submit">
+            <button type="submit"><svg class="icon" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24"><path d="M16 16l5 5m-3-10a7 7 0 1 1-14 0 7 7 0 0 1 14 0Z"/></svg>Compare options</button>
+          </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
   </main>
 </body>
 </html>

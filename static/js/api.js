@@ -93,13 +93,14 @@ export function formErrors(form, alert) {
 /** Prevents double submits and tells assistive tech the button is working. */
 export async function whileBusy(button, busyLabel, task) {
   if (button.getAttribute("aria-busy") === "true") return;
-  const label = button.textContent;
+  // The children, not only the text, so an icon in the button comes back too.
+  const content = [...button.childNodes];
   button.setAttribute("aria-busy", "true");
   button.textContent = busyLabel;
   try {
     await task();
   } finally {
     button.removeAttribute("aria-busy");
-    button.textContent = label;
+    button.replaceChildren(...content);
   }
 }

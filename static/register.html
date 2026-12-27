@@ -12,20 +12,22 @@
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header">
-    <a class="brand" href="/">Project-Web</a>
-    <nav class="site-nav" aria-label="Account">
-      <ul id="nav-signed-out" hidden>
-        <li><a href="/login">Log in</a></li>
-        <li><a href="/register">Register</a></li>
-      </ul>
-      <div id="nav-signed-in" hidden>
-        <span class="who">Signed in as <strong id="user-email"></strong></span>
-        <ul>
-          <li><a href="/my-searches">My searches</a></li>
-          <li><button type="button" class="secondary" id="logout">Log out</button></li>
+    <div class="header-inner">
+      <a class="brand" href="/"><span class="brand-mark"><svg class="icon" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24"><path d="M3 17 10 7l4 6 3-4 4 8H3Z M10 7l2-3 3 4"/></svg></span>Project-Web</a>
+      <nav class="site-nav" aria-label="Account">
+        <ul id="nav-signed-out" hidden>
+          <li><a class="nav-link" href="/register">Register</a></li>
+          <li><a class="nav-button" href="/login"><svg class="icon" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z"/></svg>Log in</a></li>
         </ul>
-      </div>
-    </nav>
+        <div id="nav-signed-in" hidden>
+          <span class="who">Signed in as <strong id="user-email"></strong></span>
+          <ul>
+            <li><a class="nav-link" href="/my-searches"><svg class="icon" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24"><path d="M6 4h12v17l-6-4-6 4V4Z"/></svg>My searches</a></li>
+            <li><button type="button" class="secondary" id="logout">Log out</button></li>
+          </ul>
+        </div>
+      </nav>
+    </div>
   </header>
 
   <main id="main" tabindex="-1">
