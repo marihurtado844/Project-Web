@@ -60,14 +60,14 @@ def test_auth_pages_have_labelled_fields_a_button_and_a_live_region(
     assert any(r.get("aria-live") == "polite" for r in page.live_regions)
 
 
-@pytest.mark.parametrize("path", ["/", "/my-searches"])
+@pytest.mark.parametrize("path", ["/", "/my-searches", "/results"])
 def test_page_is_served_and_has_a_live_region(client: TestClient, path: str) -> None:
     page = parse(client, path)
 
     assert any(r.get("aria-live") == "polite" for r in page.live_regions)
 
 
-@pytest.mark.parametrize("path", ["/", "/my-searches", "/login", "/register"])
+@pytest.mark.parametrize("path", ["/", "/my-searches", "/results", "/login", "/register"])
 def test_every_page_has_the_navigation_bar(client: TestClient, path: str) -> None:
     html = client.get(path).text
 
@@ -87,7 +87,7 @@ def test_home_page_does_not_send_visitors_to_login(client: TestClient) -> None:
     "asset",
     ["/static/css/style.css", "/static/js/api.js", "/static/js/login.js",
      "/static/js/register.js", "/static/js/home.js", "/static/js/nav.js",
-     "/static/js/my-searches.js"],
+     "/static/js/my-searches.js", "/static/js/results.js"],
 )
 def test_static_assets_are_served(client: TestClient, asset: str) -> None:
     assert client.get(asset).status_code == 200
@@ -104,4 +104,19 @@ def test_css_has_visible_focus_styles(client: TestClient) -> None:
 def test_pages_are_not_in_the_api_docs(client: TestClient) -> None:
     paths = client.get("/openapi.json").json()["paths"]
 
-    assert not {"/", "/my-searches", "/login", "/register"} & set(paths)
+    assert not {"/", "/my-searches", "/results", "/login", "/register"} & set(paths)
+
+
+def test_results_page_has_sort_tabs_and_an_edit_link(client: TestClient) -> None:
+    html = client.get("/results").text
+    page = parse(client, "/results")
+
+    assert 'role="tablist"' in html
+    tabs = [b for b in page.buttons if b.get("role") == "tab"]
+    assert [b["data-sort"] for b in tabs] == ["cheapest", "fastest", "all"]
+    for tab in tabs:
+        assert tab["aria-controls"] == "options-panel"
+    # Only the selected tab is in the tab order; arrows move between the others.
+    assert [b.get("tabindex") for b in tabs] == [None, "-1", "-1"]
+    assert 'role="tabpanel"' in html
+    assert 'id="edit-link"' in html

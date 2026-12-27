@@ -29,6 +29,11 @@ def my_searches_page() -> FileResponse:
     return _page("my-searches.html")
 
 
+@router.api_route("/results", methods=GET_AND_HEAD)
+def results_page() -> FileResponse:
+    return _page("results.html")
+
+
 @router.api_route("/login", methods=GET_AND_HEAD)
 def login_page() -> FileResponse:
     return _page("login.html")

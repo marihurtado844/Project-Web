@@ -20,7 +20,6 @@ from app.schemas import (
     SearchDetailOut,
     SearchOut,
     SearchRequest,
-    SearchResultOut,
     TravelOptionOut,
 )
 from app.services.search import collect_options, save_search
@@ -41,26 +40,24 @@ Providers = Annotated[Sequence[TravelProvider], Depends(get_providers)]
 @router.post(
     "",
     status_code=status.HTTP_201_CREATED,
-    response_model=SearchResultOut,
+    response_model=SearchDetailOut,
     summary="Search for trips",
     description=(
         "No account needed. When signed in, the search is linked to the account. "
-        "A round trip returns the options of both directions, tagged `outbound` or `return`."
+        "A round trip returns the options of both directions, tagged `outbound` or `return`. "
+        "The answer has the same shape as GET /api/searches/{id}."
     ),
     responses=VALIDATION_RESPONSE,
 )
 async def create_search(
     body: SearchRequest, user: OptionalUser, db: DB, providers: Providers
-) -> SearchResultOut:
+) -> SearchDetailOut:
     options = await collect_options(body, providers)
     # The session is synchronous, so the database work runs off the event loop.
     search = await run_in_threadpool(
         save_search, db, body, options, user.id if user is not None else None
     )
-    return SearchResultOut(
-        search_id=search.id,
-        options=[TravelOptionOut.model_validate(option) for option in search.options],
-    )
+    return _detail(search)
 
 
 @router.get(
@@ -76,6 +73,11 @@ def get_search(search_id: int, user: CurrentUser, db: DB) -> SearchDetailOut:
     # Anonymous searches have no owner, so they never match a signed-in user.
     if search is None or search.user_id != user.id:
         raise SearchNotFoundError
+    return _detail(search)
+
+
+def _detail(search: Search) -> SearchDetailOut:
+    """What both POST and GET return, so the results page reads them the same way."""
     return SearchDetailOut(
         search_id=search.id,
         search=SearchOut.model_validate(search),
