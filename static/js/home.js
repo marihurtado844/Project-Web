@@ -45,6 +45,7 @@ function combobox(input) {
     input.value = city.name;
     input.dataset.cityId = city.id;
     clearFieldError(input.id);
+    showMap();
     close();
   }
 
@@ -107,6 +108,7 @@ function combobox(input) {
 
   input.addEventListener("input", () => {
     delete input.dataset.cityId;
+    showMap();
     open();
   });
   input.addEventListener("focus", () => {
@@ -148,11 +150,51 @@ const destination = form.querySelector("#destination");
 combobox(origin);
 combobox(destination);
 
-api("/api/cities")
+const citiesLoaded = api("/api/cities")
   .then((list) => {
     cities = list;
   })
   .catch((error) => errors.showAlert(error.message));
+
+/** Sets a city field from a city id; an unknown id leaves the field empty. */
+function setCity(input, id) {
+  const city = cities.find((c) => c.id === id);
+  input.value = city?.name ?? "";
+  if (city) input.dataset.cityId = city.id;
+  else delete input.dataset.cityId;
+}
+
+// The swap button: the destination becomes the origin and the other way round.
+form.querySelector("#swap").addEventListener("click", () => {
+  const from = { value: origin.value, cityId: origin.dataset.cityId };
+  const put = (input, { value, cityId }) => {
+    input.value = value;
+    if (cityId) input.dataset.cityId = cityId;
+    else delete input.dataset.cityId;
+    clearFieldError(input.id);
+  };
+  put(origin, { value: destination.value, cityId: destination.dataset.cityId });
+  put(destination, from);
+  showMap();
+});
+
+// The route map in the hero is decorative (aria-hidden). Each dot shows the city
+// chosen in that country, or the country's name while none is chosen.
+const mapLabels = {
+  ES: { element: document.querySelector("#map-origin"), country: "Spain" },
+  DE: { element: document.querySelector("#map-destination"), country: "Germany" },
+};
+
+function showMap() {
+  const chosen = {};
+  for (const input of [origin, destination]) {
+    const city = cities.find((c) => c.id === input.dataset.cityId);
+    if (city) chosen[city.country] ??= city.name;
+  }
+  for (const [code, { element, country }] of Object.entries(mapLabels)) {
+    if (element) element.textContent = (chosen[code] ?? country).toUpperCase();
+  }
+}
 
 // ---------------------------------------------------------------------------
 // Trip type and dates
@@ -173,7 +215,9 @@ function tripType() {
 }
 
 function showTripType() {
-  returnField.hidden = tripType() !== "round_trip";
+  const oneWay = tripType() !== "round_trip";
+  returnField.hidden = oneWay;
+  form.classList.toggle("one-way", oneWay);
 }
 
 for (const radio of form.querySelectorAll("input[name=trip_type]")) {
@@ -221,7 +265,7 @@ function renderTravellers() {
   const parts = [plural(travellers.adults, "adult", "adults")];
   if (travellers.children) parts.push(plural(travellers.children, "child", "children"));
   if (travellers.infants) parts.push(plural(travellers.infants, "infant", "infants"));
-  travellersButton.textContent = parts.join(", ");
+  form.querySelector("#travellers-value").textContent = parts.join(", ");
 }
 
 function setPanel(open) {
@@ -257,6 +301,46 @@ form.addEventListener("focusin", (event) => {
   if (!event.target.closest(".travellers")) setPanel(false);
 });
 renderTravellers();
+
+// ---------------------------------------------------------------------------
+// Prefill: the results page links back here with the search in the query
+// ("Edit search"). Values that do not fit the form are left out.
+// ---------------------------------------------------------------------------
+
+async function prefill() {
+  const params = new URLSearchParams(window.location.search);
+  if (![...params.keys()].length) return;
+  const isDate = (value) => /^\d{4}-\d{2}-\d{2}$/.test(value ?? "");
+
+  const type = params.get("trip_type");
+  if (type === "one_way" || type === "round_trip") {
+    form.querySelector(`input[name=trip_type][value=${type}]`).checked = true;
+    showTripType();
+  }
+  if (isDate(params.get("departure"))) {
+    departure.value = params.get("departure");
+    returnDate.min = departure.value;
+  }
+  if (isDate(params.get("return"))) returnDate.value = params.get("return");
+
+  const count = (name, fallback) => {
+    const value = Number(params.get(name) ?? fallback);
+    return Number.isInteger(value) ? value : NaN;
+  };
+  const group = { adults: count("adults", 1), children: count("children", 0), infants: count("infants", 0) };
+  const total = group.adults + group.children + group.infants;
+  if (group.adults >= 1 && group.children >= 0 && group.infants >= 0 &&
+      group.infants <= group.adults && total <= MAX_TRAVELLERS) {
+    Object.assign(travellers, group);
+    renderTravellers();
+  }
+
+  await citiesLoaded;
+  if (params.has("origin")) setCity(origin, params.get("origin"));
+  if (params.has("destination")) setCity(destination, params.get("destination"));
+  showMap();
+}
+prefill();
 
 // ---------------------------------------------------------------------------
 // Submit
@@ -348,15 +432,9 @@ form.addEventListener("submit", (event) => {
   whileBusy(submit, "Searching…", async () => {
     try {
       const result = await api("/api/searches", { method: "POST", body });
-      // The results page (issue #41) will read this; until then, say what was found.
+      // The results page shows it without asking the API again.
       sessionStorage.setItem("lastSearch", JSON.stringify(result));
-      const count = result.options.length;
-      errors.showAlert(
-        count === 0
-          ? "No options found for this trip."
-          : `Found ${plural(count, "option", "options")}.`,
-        "success",
-      );
+      window.location.assign("/results");
     } catch (error) {
       if (error.code !== "validation_error") {
         errors.showAlert(error.message);

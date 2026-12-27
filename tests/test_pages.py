@@ -139,6 +139,38 @@ def test_travellers_dropdown_has_named_buttons(client: TestClient) -> None:
         assert {f"Fewer {kind}", f"More {kind}"} <= names
 
 
+def test_home_has_a_swap_button_and_a_decorative_map(client: TestClient) -> None:
+    page = parse(client, "/")
+    html = client.get("/").text
+
+    swap = next(b for b in page.buttons if b.get("id") == "swap")
+    assert swap["type"] == "button"
+    assert swap["aria-label"] == "Swap origin and destination"
+    assert '<svg class="route-map" aria-hidden="true"' in html
+
+
+def test_home_form_opens_the_results_page(client: TestClient) -> None:
+    script = client.get("/static/js/home.js").text
+
+    assert 'sessionStorage.setItem("lastSearch"' in script
+    assert 'window.location.assign("/results")' in script
+    # The results page's "Edit search" link fills the form in again.
+    for name in ("origin", "destination", "trip_type", "departure", "return",
+                 "adults", "children", "infants"):
+        assert f'"{name}"' in script
+
+
+def test_font_is_self_hosted(client: TestClient) -> None:
+    # The CSP allows only 'self', so the font cannot come from a font service.
+    css = client.get("/static/css/style.css").text
+    font = client.get("/static/fonts/inter-latin.woff2")
+
+    assert 'url("/static/fonts/inter-latin.woff2")' in css
+    assert font.status_code == 200
+    assert font.content[:4] == b"wOF2"
+    assert "googleapis" not in css
+
+
 def test_every_field_error_has_a_place_on_the_form(client: TestClient) -> None:
     # home.js shows the error of field X in #X-error, and links it with aria-describedby.
     html = client.get("/").text
