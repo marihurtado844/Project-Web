@@ -233,3 +233,16 @@ def test_results_page_has_a_save_button(client: TestClient) -> None:
     save = next(b for b in page.buttons if b.get("id") == "save-button")
     assert save["aria-pressed"] == "false"
     assert 'id="save-message" class="save-message" aria-live="polite"' in html
+
+
+def test_results_cards_link_to_the_provider_safely(client: TestClient) -> None:
+    script = client.get("/static/js/results.js").text
+
+    assert "Book on ${option.provider}" in script
+    assert 'rel = "noopener noreferrer"' in script
+    assert "/^https:\\/\\//.test(option.booking_url" in script
+
+
+def test_demo_banner_says_when_only_some_options_are_demo(client: TestClient) -> None:
+    assert 'id="demo-banner-text"' in client.get("/results").text
+    assert "The others are real quotes." in client.get("/static/js/results.js").text

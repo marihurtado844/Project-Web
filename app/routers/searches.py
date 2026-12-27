@@ -16,7 +16,9 @@ from app.errors import (
     error_responses,
 )
 from app.providers.base import TravelProvider
+from app.config import Settings
 from app.providers.demo import DemoProvider
+from app.providers.serpapi import SerpApiProvider
 from app.models import Search
 from app.rate_limit import RateLimiter, client_ip
 from app.schemas import (
@@ -34,9 +36,19 @@ router = APIRouter(prefix="/searches", tags=["searches"])
 DB = Annotated[Session, Depends(get_db)]
 
 
-def get_providers() -> Sequence[TravelProvider]:
-    """The providers a search asks. Only the demo provider for now; the real ones replace it."""
-    return (DemoProvider(),)
+def build_providers(settings: Settings) -> tuple[TravelProvider, ...]:
+    """The providers a search asks. Each real provider with a key takes its mode from the
+    demo provider, which keeps answering for the rest (decision 14)."""
+    if settings.serpapi_api_key is None:
+        return (DemoProvider(),)
+    flights = SerpApiProvider(
+        settings.serpapi_api_key.get_secret_value(), timeout=settings.serpapi_timeout_seconds
+    )
+    return (flights, DemoProvider(modes=("coach", "train")))
+
+
+def get_providers(request: Request) -> Sequence[TravelProvider]:
+    return request.app.state.providers
 
 
 Providers = Annotated[Sequence[TravelProvider], Depends(get_providers)]

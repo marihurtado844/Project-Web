@@ -1,15 +1,18 @@
 """Create a search: ask every provider for every direction, then save the search and its options."""
 
 import asyncio
+import logging
 from collections.abc import Sequence
 
 from sqlalchemy.orm import Session
 from starlette.concurrency import run_in_threadpool
 
 from app.models import Search, TravelOption
-from app.providers.base import Direction, ProviderOption, TravelProvider
+from app.providers.base import Direction, ProviderError, ProviderOption, TravelProvider
 from app.schemas import SearchRequest
 from app.services.provider_cache import ProviderCache, cache_key
+
+logger = logging.getLogger(__name__)
 
 
 def directions_of(search: SearchRequest) -> tuple[Direction, ...]:
@@ -26,6 +29,7 @@ async def collect_options(
 
     With a cache, a provider is asked only for the directions it has no fresh answer for,
     and its new answers are stored. Providers with `cacheable = False` are always asked.
+    A provider that raises ProviderError adds no options and nothing is cached for it.
     """
     jobs = [(direction, provider) for direction in directions_of(search) for provider in providers]
     keys = {
@@ -38,11 +42,21 @@ async def collect_options(
 
     misses = [i for i in range(len(jobs)) if i not in keys or keys[i] not in cached]
     results: list[list[ProviderOption]] = [cached.get(keys.get(i, ""), []) for i in range(len(jobs))]
-    answers = await asyncio.gather(*(jobs[i][1].search(search, jobs[i][0]) for i in misses))
-    for i, options in zip(misses, answers, strict=True):
-        results[i] = options
+    answers = await asyncio.gather(
+        *(jobs[i][1].search(search, jobs[i][0]) for i in misses), return_exceptions=True
+    )
+    failed = set()
+    for i, answer in zip(misses, answers, strict=True):
+        if isinstance(answer, ProviderError):
+            # Partial results are allowed (decision 3); showing the failure is issue #53.
+            logger.warning("Provider failed, searching without it: %s", answer)
+            failed.add(i)
+        elif isinstance(answer, BaseException):
+            raise answer  # A bug, not a provider problem.
+        else:
+            results[i] = answer
 
-    fresh = {keys[i]: (jobs[i][1].name, results[i]) for i in misses if i in keys}
+    fresh = {keys[i]: (jobs[i][1].name, results[i]) for i in misses if i in keys and i not in failed}
     if cache is not None and fresh:
         await run_in_threadpool(cache.put_many, fresh)
     return [option for options in results for option in options]

@@ -46,6 +46,15 @@ class ProviderOption(BaseModel):
     is_demo: bool = False
 
 
+class ProviderError(Exception):
+    """A provider could not answer (timeout, HTTP error, quota). The search goes on without it."""
+
+    def __init__(self, provider: str, reason: str) -> None:
+        self.provider = provider
+        self.reason = reason
+        super().__init__(f"{provider}: {reason}")
+
+
 class TravelProvider(Protocol):
     """A source of travel options."""
 
