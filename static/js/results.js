@@ -1,9 +1,10 @@
 // The results page. It shows one search: ?id=<n> is read from the API (owners only);
 // without it, the last search made in this tab, which the form keeps in sessionStorage.
-import { api } from "./api.js";
+import { api, whileBusy } from "./api.js";
 import {
   LOCALE, TIME_ZONE, datesText, plural, routeText, travellersText, tripTypeText,
 } from "./format.js";
+import { currentUser } from "./nav.js";
 
 const LAST_SEARCH_KEY = "lastSearch";
 
@@ -428,6 +429,79 @@ function renderCheapest(options, travellers) {
   banner.replaceChildren(line);
 }
 
+// ---------------------------------------------------------------------------
+// Save search (favourites). Only searches made while logged in belong to an account,
+// so only those can be saved; a visitor is asked to log in first.
+// ---------------------------------------------------------------------------
+
+/** Puts a message, with an optional link, in the live region under the summary. */
+function saveMessage(text, link) {
+  const message = $("#save-message");
+  // Cleared first so the same message twice in a row is announced again.
+  message.replaceChildren();
+  window.setTimeout(() => {
+    message.append(text);
+    if (link) {
+      const a = el("a", "", link.text);
+      a.href = link.href;
+      message.append(" ", a);
+    }
+  }, 50);
+}
+
+function loginLink() {
+  const here = window.location.pathname + window.location.search;
+  return { text: "Log in", href: `/login?next=${encodeURIComponent(here)}` };
+}
+
+function setupSave(result, fromStorage) {
+  const button = $("#save-button");
+  let saved = Boolean(result.search.is_saved);
+  button.setAttribute("aria-pressed", String(saved));
+
+  button.addEventListener("click", () => {
+    whileBusy(button, saved ? "Removing…" : "Saving…", async () => {
+      let user = null;
+      try {
+        user = await currentUser;
+      } catch {
+        // The server could not say who is logged in; the PATCH below will tell.
+        user = {};
+      }
+      if (!user) {
+        saveMessage("You need to log in to save searches.", loginLink());
+        return;
+      }
+      try {
+        const search = await api(`/api/searches/${result.search_id}`, {
+          method: "PATCH",
+          body: { is_saved: !saved },
+        });
+        saved = search.is_saved;
+        button.setAttribute("aria-pressed", String(saved));
+        saveMessage(saved ? "Saved to your favourites." : "Removed from your favourites.");
+        if (fromStorage) {
+          // Keep the stored copy in step, so a reload shows the right state.
+          result.search.is_saved = saved;
+          sessionStorage.setItem(LAST_SEARCH_KEY, JSON.stringify(result));
+        }
+      } catch (error) {
+        if (error.status === 401) {
+          saveMessage("You need to log in to save searches.", loginLink());
+        } else if (error.status === 404) {
+          saveMessage(
+            "This search was made before you logged in, so it cannot be saved. " +
+              "Search again while logged in to save it.",
+            { text: "Search again", href: editUrl(result.search) },
+          );
+        } else {
+          saveMessage(error.message);
+        }
+      }
+    });
+  });
+}
+
 function showEmpty(title, text, linkText) {
   $("#empty-title").textContent = title;
   $("#empty-text").textContent = text;
@@ -439,16 +513,17 @@ function showEmpty(title, text, linkText) {
 // Loading
 // ---------------------------------------------------------------------------
 
-/** The search to show, or null when there is none. Throws ApiError when the API says no. */
+/** {result, fromStorage} for the search to show, or null when there is none.
+ * Throws ApiError when the API says no. */
 async function loadResult() {
   const id = new URLSearchParams(window.location.search).get("id");
-  if (id !== null) return api(`/api/searches/${encodeURIComponent(id)}`);
+  if (id !== null) return { result: await api(`/api/searches/${encodeURIComponent(id)}`), fromStorage: false };
   const stored = sessionStorage.getItem(LAST_SEARCH_KEY);
   if (!stored) return null;
   try {
     const result = JSON.parse(stored);
     // Older or broken entries are ignored rather than shown half.
-    return result?.search && Array.isArray(result.options) ? result : null;
+    return result?.search && Array.isArray(result.options) ? { result, fromStorage: true } : null;
   } catch {
     return null;
   }
@@ -460,13 +535,13 @@ const ERROR_TEXT = {
 };
 
 async function main() {
-  let result;
+  let loaded;
   // City names for the summary; the ids are shown if the list cannot be loaded.
   const cityNames = api("/api/cities")
     .then((cities) => Object.fromEntries(cities.map((c) => [c.id, c.name])))
     .catch(() => ({}));
   try {
-    result = await loadResult();
+    loaded = await loadResult();
   } catch (error) {
     $("#loading").hidden = true;
     const alert = $("#page-alert");
@@ -485,13 +560,15 @@ async function main() {
   }
   $("#loading").hidden = true;
 
-  if (!result) {
+  if (!loaded) {
     showEmpty("No search yet", "Search for a trip to see the options here.", "Search trips");
     $("#empty-link").href = "/";
     return;
   }
 
+  const { result, fromStorage } = loaded;
   renderSummary(result.search, await cityNames);
+  setupSave(result, fromStorage);
   if (result.options.length === 0) {
     showEmpty(
       "No options found",

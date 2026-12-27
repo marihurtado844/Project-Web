@@ -265,6 +265,28 @@ input:focus-visible {
 .summary #summary-details {
   color: var(--muted);
 }
+.summary-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.save[aria-pressed="true"] {
+  color: #ffffff;
+  background: var(--primary);
+}
+.save::before {
+  content: "☆ ";
+}
+.save[aria-pressed="true"]::before {
+  content: "★ ";
+}
+.save-message {
+  flex-basis: 100%;
+  font-size: 0.9375rem;
+}
+.save-message:empty {
+  display: none;
+}
 a.button.secondary {
   color: var(--primary-dark);
   background: transparent;
@@ -553,7 +575,8 @@ main.wide.extra-wide {
   grid-template-columns: 1fr auto;
   grid-template-areas:
     "route when"
-    "details when";
+    "details when"
+    "chip when";
   gap: 0.125rem 1rem;
   padding: 0.875rem 1.25rem;
   color: var(--text);
@@ -577,6 +600,14 @@ main.wide.extra-wide {
   grid-area: details;
   color: var(--muted);
 }
+.history-item .chip.saved {
+  grid-area: chip;
+  justify-self: start;
+  margin-top: 0.25rem;
+  color: var(--primary-dark);
+  background: #eff6ff;
+  border: 1px solid var(--primary);
+}
 .history-when {
   grid-area: when;
   align-self: center;
@@ -586,7 +617,7 @@ main.wide.extra-wide {
 @media (max-width: 32rem) {
   .history-item {
     grid-template-columns: 1fr;
-    grid-template-areas: "route" "details" "when";
+    grid-template-areas: "route" "details" "when" "chip";
   }
 }
 

@@ -9,6 +9,7 @@ from pydantic import (
     ConfigDict,
     EmailStr,
     Field,
+    StrictBool,
     ValidationInfo,
     field_validator,
     model_validator,
@@ -203,6 +204,16 @@ class SearchOut(BaseModel):
     @classmethod
     def _assume_utc(cls, value: datetime) -> datetime:
         return _as_utc(value)
+
+
+class SearchUpdate(BaseModel):
+    """Body of PATCH /api/searches/{id}. Only the favourite flag can change."""
+
+    # Unknown fields are refused rather than ignored, so a typo is not a silent no-op.
+    model_config = ConfigDict(extra="forbid")
+
+    # Strict: "yes" or 1 is a mistake, not a favourite.
+    is_saved: StrictBool
 
 
 class SearchDetailOut(SearchResultOut):
