@@ -123,7 +123,8 @@ label {
 
 input[type="email"],
 input[type="password"],
-input[type="text"] {
+input[type="text"],
+input[type="date"] {
   display: block;
   width: 100%;
   padding: 0.625rem 0.75rem;
@@ -133,7 +134,8 @@ input[type="text"] {
   border: 1px solid var(--border);
   border-radius: var(--radius);
 }
-input[aria-invalid="true"] {
+input[aria-invalid="true"],
+.select-button[aria-invalid="true"] {
   border: 2px solid var(--error);
 }
 
@@ -221,6 +223,204 @@ input:focus-visible {
 
 [hidden] {
   display: none !important;
+}
+
+/* ---- Search form (home page) ---- */
+.lead {
+  margin: -0.75rem 0 1.5rem;
+  color: var(--muted);
+}
+.search-form {
+  padding: 1.5rem;
+}
+.search-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 1rem;
+}
+@media (min-width: 52rem) {
+  .search-grid {
+    grid-template-columns: 1fr 1fr 11rem 11rem;
+  }
+  .search-grid .travellers {
+    grid-column: span 2;
+  }
+  .search-grid .submit {
+    grid-column: span 2;
+  }
+}
+@media (max-width: 32rem) {
+  .search-grid {
+    grid-template-columns: 1fr;
+  }
+}
+.search-grid .field {
+  position: relative;
+  min-width: 0;
+}
+.search-grid .submit {
+  align-self: end;
+}
+.search-grid .submit button {
+  width: 100%;
+  margin-top: 0;
+}
+.label {
+  display: block;
+  margin-bottom: 0.375rem;
+  font-weight: 600;
+}
+
+/* Trip type: two radios that look like a segmented toggle. */
+.trip-type {
+  margin: 0 0 1.25rem;
+  padding: 0;
+  border: 0;
+}
+.trip-type legend {
+  margin-bottom: 0.375rem;
+  font-weight: 600;
+}
+.toggle {
+  display: inline-flex;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.toggle input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+.toggle label {
+  margin: 0;
+  padding: 0.5rem 1rem;
+  cursor: pointer;
+  background: var(--surface);
+}
+.toggle input:checked + label {
+  color: #ffffff;
+  background: var(--primary);
+}
+.toggle input:focus-visible + label {
+  outline: 3px solid var(--focus);
+  outline-offset: -3px;
+}
+
+/* City autocomplete */
+.combo-list {
+  position: absolute;
+  z-index: 5;
+  left: 0;
+  right: 0;
+  max-height: 16rem;
+  margin: 0.25rem 0 0;
+  padding: 0.25rem 0;
+  overflow-y: auto;
+  list-style: none;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: 0 6px 16px rgb(0 0 0 / 12%);
+}
+.combo-list [role="option"] {
+  padding: 0.5rem 0.75rem;
+  cursor: pointer;
+}
+.combo-list [role="option"]:hover,
+.combo-list [role="option"][aria-selected="true"] {
+  color: #ffffff;
+  background: var(--primary);
+}
+.combo-list [role="option"][aria-selected="true"] .hint,
+.combo-list [role="option"]:hover .hint {
+  color: #ffffff;
+}
+.combo-list .combo-empty {
+  padding: 0.5rem 0.75rem;
+  color: var(--muted);
+}
+
+/* Travellers dropdown */
+.select-button {
+  display: block;
+  width: 100%;
+  padding: 0.625rem 0.75rem;
+  font-weight: 400;
+  text-align: left;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+.select-button::after {
+  content: "▾";
+  float: right;
+}
+.select-button:hover {
+  color: var(--text);
+  background: var(--surface);
+  border-color: var(--text);
+}
+.travellers-panel {
+  position: absolute;
+  z-index: 5;
+  left: 0;
+  width: min(22rem, 100%);
+  min-width: 17rem;
+  margin-top: 0.25rem;
+  padding: 1rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: 0 6px 16px rgb(0 0 0 / 12%);
+}
+.stepper {
+  display: grid;
+  grid-template-columns: 1fr 2.5rem 2rem 2.5rem;
+  align-items: center;
+  margin-bottom: 0.75rem;
+  text-align: center;
+}
+.stepper-name {
+  text-align: left;
+  font-weight: 600;
+}
+.stepper-name .hint {
+  display: block;
+  margin: 0;
+  font-weight: 400;
+}
+.stepper .step {
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0;
+  font-size: 1.25rem;
+  line-height: 1;
+  color: var(--primary-dark);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 50%;
+}
+.stepper .step:hover {
+  color: #ffffff;
+  background: var(--primary);
+}
+.stepper .step[aria-disabled="true"] {
+  color: var(--muted);
+  background: var(--bg);
+  border-color: #c4c8cf;
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+.stepper output {
+  font-weight: 600;
+}
+.travellers-panel > .hint {
+  margin: 0 0 0.75rem;
+}
+.travellers-panel #travellers-done {
+  width: 100%;
 }
 
 @media (prefers-reduced-motion: no-preference) {

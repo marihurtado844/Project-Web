@@ -105,3 +105,44 @@ def test_pages_are_not_in_the_api_docs(client: TestClient) -> None:
     paths = client.get("/openapi.json").json()["paths"]
 
     assert not {"/", "/my-searches", "/login", "/register"} & set(paths)
+
+
+def test_search_form_has_a_label_for_every_field(client: TestClient) -> None:
+    page = parse(client, "/")
+
+    assert set(page.inputs) == {"trip-round", "trip-one-way", "origin", "destination",
+                                "departure", "return"}
+    for field_id in page.inputs:
+        assert field_id in page.label_for, f"<input id={field_id}> has no <label for>"
+    assert page.inputs["departure"]["type"] == page.inputs["return"]["type"] == "date"
+
+
+def test_city_fields_are_comboboxes_with_a_list(client: TestClient) -> None:
+    page = parse(client, "/")
+
+    for field_id in ("origin", "destination"):
+        field = page.inputs[field_id]
+        assert field["role"] == "combobox"
+        assert field["aria-controls"] == f"{field_id}-list"
+        assert field["aria-expanded"] == "false"
+        assert field["autocomplete"] == "off"
+
+
+def test_travellers_dropdown_has_named_buttons(client: TestClient) -> None:
+    page = parse(client, "/")
+    names = {b.get("aria-label") for b in page.buttons}
+
+    toggle = next(b for b in page.buttons if b.get("id") == "travellers-button")
+    assert toggle["aria-expanded"] == "false"
+    assert toggle["aria-controls"] == "travellers-panel"
+    for kind in ("adults", "children", "infants"):
+        assert {f"Fewer {kind}", f"More {kind}"} <= names
+
+
+def test_every_field_error_has_a_place_on_the_form(client: TestClient) -> None:
+    # home.js shows the error of field X in #X-error, and links it with aria-describedby.
+    html = client.get("/").text
+
+    for control in ("origin", "destination", "departure", "return", "travellers-button"):
+        assert f'id="{control}-error"' in html
+        assert f'aria-describedby="{control}-error"' in html

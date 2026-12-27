@@ -29,9 +29,90 @@
   </header>
 
   <main id="main" class="wide" tabindex="-1">
-    <div id="page-alert" class="alert" aria-live="polite"></div>
     <h1>Where are you going?</h1>
-    <p>Compare flights, coaches and trains between Spain and Germany. No account needed.</p>
+    <p class="lead">Compare flights, coaches and trains between Spain and Germany. No account needed.</p>
+
+    <form id="search-form" class="card search-form" novalidate>
+      <div id="page-alert" class="alert" aria-live="polite"></div>
+
+      <fieldset class="trip-type">
+        <legend>Trip type</legend>
+        <div class="toggle">
+          <input type="radio" id="trip-round" name="trip_type" value="round_trip" checked>
+          <label for="trip-round">Round trip</label>
+          <input type="radio" id="trip-one-way" name="trip_type" value="one_way">
+          <label for="trip-one-way">One way</label>
+        </div>
+      </fieldset>
+
+      <div class="search-grid">
+        <div class="field combo" id="origin-combo">
+          <label for="origin">From</label>
+          <input id="origin" type="text" role="combobox" autocomplete="off" spellcheck="false"
+                 aria-autocomplete="list" aria-expanded="false" aria-controls="origin-list"
+                 aria-describedby="origin-error" placeholder="City">
+          <ul id="origin-list" class="combo-list" role="listbox" aria-label="Cities" hidden></ul>
+          <p id="origin-error" class="field-error"></p>
+        </div>
+
+        <div class="field combo" id="destination-combo">
+          <label for="destination">To</label>
+          <input id="destination" type="text" role="combobox" autocomplete="off" spellcheck="false"
+                 aria-autocomplete="list" aria-expanded="false" aria-controls="destination-list"
+                 aria-describedby="destination-error" placeholder="City">
+          <ul id="destination-list" class="combo-list" role="listbox" aria-label="Cities" hidden></ul>
+          <p id="destination-error" class="field-error"></p>
+        </div>
+
+        <div class="field">
+          <label for="departure">Departure</label>
+          <input id="departure" type="date" required aria-describedby="departure-error">
+          <p id="departure-error" class="field-error"></p>
+        </div>
+
+        <div class="field" id="return-field">
+          <label for="return">Return</label>
+          <input id="return" type="date" required aria-describedby="return-error">
+          <p id="return-error" class="field-error"></p>
+        </div>
+
+        <div class="field travellers">
+          <span class="label" id="travellers-label">Travellers</span>
+          <button type="button" id="travellers-button" class="select-button"
+                  aria-expanded="false" aria-controls="travellers-panel"
+                  aria-labelledby="travellers-label travellers-button"
+                  aria-describedby="travellers-button-error">1 adult</button>
+          <div id="travellers-panel" class="travellers-panel" role="group"
+               aria-labelledby="travellers-label" hidden>
+            <div class="stepper" data-kind="adults">
+              <span class="stepper-name" id="adults-name">Adults <span class="hint">12 or older</span></span>
+              <button type="button" class="step" data-step="-1" aria-label="Fewer adults">−</button>
+              <output id="adults" aria-labelledby="adults-name" aria-live="polite">1</output>
+              <button type="button" class="step" data-step="1" aria-label="More adults">+</button>
+            </div>
+            <div class="stepper" data-kind="children">
+              <span class="stepper-name" id="children-name">Children <span class="hint">2 to 11</span></span>
+              <button type="button" class="step" data-step="-1" aria-label="Fewer children">−</button>
+              <output id="children" aria-labelledby="children-name" aria-live="polite">0</output>
+              <button type="button" class="step" data-step="1" aria-label="More children">+</button>
+            </div>
+            <div class="stepper" data-kind="infants">
+              <span class="stepper-name" id="infants-name">Infants <span class="hint">under 2, on a lap</span></span>
+              <button type="button" class="step" data-step="-1" aria-label="Fewer infants">−</button>
+              <output id="infants" aria-labelledby="infants-name" aria-live="polite">0</output>
+              <button type="button" class="step" data-step="1" aria-label="More infants">+</button>
+            </div>
+            <p class="hint" id="travellers-rules">At least 1 adult, one adult per infant, up to 9 travellers.</p>
+            <button type="button" id="travellers-done" class="secondary">Done</button>
+          </div>
+          <p id="travellers-button-error" class="field-error"></p>
+        </div>
+
+        <div class="field submit">
+          <button type="submit">Search</button>
+        </div>
+      </div>
+    </form>
   </main>
 </body>
 </html>
