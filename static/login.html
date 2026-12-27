@@ -6,12 +6,26 @@
   <title>Log in · Project-Web</title>
   <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/static/css/style.css">
+  <script type="module" src="/static/js/nav.js"></script>
   <script type="module" src="/static/js/login.js"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header">
     <a class="brand" href="/">Project-Web</a>
+    <nav class="site-nav" aria-label="Account">
+      <ul id="nav-signed-out" hidden>
+        <li><a href="/login">Log in</a></li>
+        <li><a href="/register">Register</a></li>
+      </ul>
+      <div id="nav-signed-in" hidden>
+        <span class="who">Signed in as <strong id="user-email"></strong></span>
+        <ul>
+          <li><a href="/my-searches">My searches</a></li>
+          <li><button type="button" class="secondary" id="logout">Log out</button></li>
+        </ul>
+      </div>
+    </nav>
   </header>
 
   <main id="main" tabindex="-1">

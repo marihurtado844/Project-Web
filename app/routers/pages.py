@@ -1,5 +1,6 @@
-"""HTML pages. They are public files; the data behind them is protected by the API
-(the protected page asks GET /api/auth/me and sends anonymous visitors to /login).
+"""HTML pages. They are public files; the data behind them is protected by the API.
+The home page works for everyone; My searches asks GET /api/auth/me and sends visitors
+to /login, which brings them back afterwards.
 
 Every page answers GET and HEAD (issue #28)."""
 
@@ -21,6 +22,11 @@ def _page(name: str) -> FileResponse:
 @router.api_route("/", methods=GET_AND_HEAD)
 def home() -> FileResponse:
     return _page("index.html")
+
+
+@router.api_route("/my-searches", methods=GET_AND_HEAD)
+def my_searches_page() -> FileResponse:
+    return _page("my-searches.html")
 
 
 @router.api_route("/login", methods=GET_AND_HEAD)
