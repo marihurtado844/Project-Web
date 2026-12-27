@@ -60,11 +60,27 @@ body {
   color: var(--text);
   text-decoration: none;
 }
-.site-header .account {
+.site-nav,
+.site-nav #nav-signed-in,
+.site-nav ul {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 1rem;
+}
+.site-nav ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.site-nav .who {
   color: var(--muted);
+}
+.site-nav a {
+  font-weight: 600;
+}
+.site-nav a[aria-current="page"] {
+  text-decoration-thickness: 3px;
 }
 
 main {

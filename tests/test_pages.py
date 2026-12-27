@@ -60,16 +60,34 @@ def test_auth_pages_have_labelled_fields_a_button_and_a_live_region(
     assert any(r.get("aria-live") == "polite" for r in page.live_regions)
 
 
-def test_protected_page_is_served_and_has_a_live_region(client: TestClient) -> None:
-    page = parse(client, "/")
+@pytest.mark.parametrize("path", ["/", "/my-searches"])
+def test_page_is_served_and_has_a_live_region(client: TestClient, path: str) -> None:
+    page = parse(client, path)
 
     assert any(r.get("aria-live") == "polite" for r in page.live_regions)
+
+
+@pytest.mark.parametrize("path", ["/", "/my-searches", "/login", "/register"])
+def test_every_page_has_the_navigation_bar(client: TestClient, path: str) -> None:
+    html = client.get(path).text
+
+    assert '<nav class="site-nav" aria-label="Account">' in html
+    for link in ('href="/login"', 'href="/register"', 'href="/my-searches"', 'id="logout"'):
+        assert link in html, (path, link)
+    assert '<script type="module" src="/static/js/nav.js"></script>' in html
+
+
+def test_home_page_does_not_send_visitors_to_login(client: TestClient) -> None:
+    # Only My searches redirects; the home page must work without an account.
+    assert "goToLogin" not in client.get("/static/js/home.js").text
+    assert "goToLogin()" in client.get("/static/js/my-searches.js").text
 
 
 @pytest.mark.parametrize(
     "asset",
     ["/static/css/style.css", "/static/js/api.js", "/static/js/login.js",
-     "/static/js/register.js", "/static/js/home.js"],
+     "/static/js/register.js", "/static/js/home.js", "/static/js/nav.js",
+     "/static/js/my-searches.js"],
 )
 def test_static_assets_are_served(client: TestClient, asset: str) -> None:
     assert client.get(asset).status_code == 200
@@ -86,4 +104,4 @@ def test_css_has_visible_focus_styles(client: TestClient) -> None:
 def test_pages_are_not_in_the_api_docs(client: TestClient) -> None:
     paths = client.get("/openapi.json").json()["paths"]
 
-    assert not {"/", "/login", "/register"} & set(paths)
+    assert not {"/", "/my-searches", "/login", "/register"} & set(paths)
