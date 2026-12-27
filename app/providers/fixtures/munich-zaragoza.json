@@ -1,0 +1,97 @@
+[
+  {
+    "mode": "flight",
+    "carrier": "Demo Air",
+    "origin_place": "MUC",
+    "destination_place": "BCN",
+    "depart": "07:10",
+    "arrive": "09:20",
+    "arrive_days_later": 0,
+    "stops": 0,
+    "fares_eur": {
+      "adult": "69.90",
+      "child": "61.50",
+      "infant": "28.00"
+    }
+  },
+  {
+    "mode": "flight",
+    "carrier": "Demo Air",
+    "origin_place": "MUC",
+    "destination_place": "MAD",
+    "depart": "12:30",
+    "arrive": "15:10",
+    "arrive_days_later": 0,
+    "stops": 0,
+    "fares_eur": {
+      "adult": "94.30",
+      "child": "82.40",
+      "infant": "28.00"
+    }
+  },
+  {
+    "mode": "flight",
+    "carrier": "Demo Air",
+    "origin_place": "MUC",
+    "destination_place": "ZAZ",
+    "depart": "14:15",
+    "arrive": "20:30",
+    "arrive_days_later": 0,
+    "stops": 1,
+    "fares_eur": {
+      "adult": "175.60",
+      "child": "148.00",
+      "infant": "35.00"
+    }
+  },
+  {
+    "mode": "coach",
+    "carrier": "Demo Coach",
+    "origin_place": "Munich bus station",
+    "destination_place": "Zaragoza bus station",
+    "depart": "09:30",
+    "arrive": "11:15",
+    "arrive_days_later": 1,
+    "stops": 1,
+    "fares_eur": {
+      "adult": "102.98",
+      "child": "82.98",
+      "infant": "51.99"
+    }
+  },
+  {
+    "mode": "coach",
+    "carrier": "Demo Coach",
+    "origin_place": "Munich bus station",
+    "destination_place": "Zaragoza bus station",
+    "depart": "23:30",
+    "arrive": "23:50",
+    "arrive_days_later": 1,
+    "stops": 1,
+    "fares_eur": {
+      "adult": "89.98",
+      "child": "72.98",
+      "infant": "44.99"
+    }
+  },
+  {
+    "mode": "train",
+    "carrier": "Demo Rail",
+    "origin_place": "Munich Hbf",
+    "destination_place": "Zaragoza-Delicias",
+    "depart": "06:25",
+    "arrive": "22:50",
+    "arrive_days_later": 0,
+    "stops": 3
+  },
+  {
+    "mode": "train",
+    "carrier": "Demo Rail",
+    "origin_place": "Munich Hbf",
+    "destination_place": "Zaragoza-Delicias",
+    "depart": "16:45",
+    "arrive": "14:05",
+    "arrive_days_later": 1,
+    "stops": 4
+  }
+]

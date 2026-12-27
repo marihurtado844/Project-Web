@@ -1,0 +1,97 @@
+[
+  {
+    "mode": "flight",
+    "carrier": "Demo Air",
+    "origin_place": "HHN",
+    "destination_place": "MAD",
+    "depart": "06:25",
+    "arrive": "09:00",
+    "arrive_days_later": 0,
+    "stops": 0,
+    "fares_eur": {
+      "adult": "52.99",
+      "child": "52.99",
+      "infant": "25.00"
+    }
+  },
+  {
+    "mode": "flight",
+    "carrier": "Demo Air",
+    "origin_place": "FRA",
+    "destination_place": "MAD",
+    "depart": "11:15",
+    "arrive": "13:55",
+    "arrive_days_later": 0,
+    "stops": 0,
+    "fares_eur": {
+      "adult": "118.60",
+      "child": "101.30",
+      "infant": "30.00"
+    }
+  },
+  {
+    "mode": "flight",
+    "carrier": "Demo Air",
+    "origin_place": "FRA",
+    "destination_place": "MAD",
+    "depart": "17:00",
+    "arrive": "21:50",
+    "arrive_days_later": 0,
+    "stops": 1,
+    "fares_eur": {
+      "adult": "92.40",
+      "child": "80.10",
+      "infant": "30.00"
+    }
+  },
+  {
+    "mode": "coach",
+    "carrier": "Demo Coach",
+    "origin_place": "Frankfurt bus station",
+    "destination_place": "Madrid South bus station",
+    "depart": "08:55",
+    "arrive": "14:05",
+    "arrive_days_later": 1,
+    "stops": 0,
+    "fares_eur": {
+      "adult": "112.98",
+      "child": "89.98",
+      "infant": "55.99"
+    }
+  },
+  {
+    "mode": "coach",
+    "carrier": "Demo Coach",
+    "origin_place": "Frankfurt bus station",
+    "destination_place": "Madrid South bus station",
+    "depart": "19:30",
+    "arrive": "23:55",
+    "arrive_days_later": 1,
+    "stops": 1,
+    "fares_eur": {
+      "adult": "96.98",
+      "child": "77.98",
+      "infant": "48.99"
+    }
+  },
+  {
+    "mode": "train",
+    "carrier": "Demo Rail",
+    "origin_place": "Frankfurt Hbf",
+    "destination_place": "Madrid Atocha",
+    "depart": "05:55",
+    "arrive": "22:40",
+    "arrive_days_later": 0,
+    "stops": 3
+  },
+  {
+    "mode": "train",
+    "carrier": "Demo Rail",
+    "origin_place": "Frankfurt Hbf",
+    "destination_place": "Madrid Atocha",
+    "depart": "14:05",
+    "arrive": "12:45",
+    "arrive_days_later": 1,
+    "stops": 3
+  }
+]

@@ -1,0 +1,97 @@
+[
+  {
+    "mode": "flight",
+    "carrier": "Demo Air",
+    "origin_place": "MAD",
+    "destination_place": "FRA",
+    "depart": "07:30",
+    "arrive": "10:05",
+    "arrive_days_later": 0,
+    "stops": 0,
+    "fares_eur": {
+      "adult": "112.80",
+      "child": "96.40",
+      "infant": "30.00"
+    }
+  },
+  {
+    "mode": "flight",
+    "carrier": "Demo Air",
+    "origin_place": "MAD",
+    "destination_place": "HHN",
+    "depart": "13:10",
+    "arrive": "15:40",
+    "arrive_days_later": 0,
+    "stops": 0,
+    "fares_eur": {
+      "adult": "48.99",
+      "child": "48.99",
+      "infant": "25.00"
+    }
+  },
+  {
+    "mode": "flight",
+    "carrier": "Demo Air",
+    "origin_place": "MAD",
+    "destination_place": "FRA",
+    "depart": "18:45",
+    "arrive": "23:25",
+    "arrive_days_later": 0,
+    "stops": 1,
+    "fares_eur": {
+      "adult": "97.20",
+      "child": "84.60",
+      "infant": "30.00"
+    }
+  },
+  {
+    "mode": "coach",
+    "carrier": "Demo Coach",
+    "origin_place": "Madrid South bus station",
+    "destination_place": "Frankfurt bus station",
+    "depart": "08:35",
+    "arrive": "13:20",
+    "arrive_days_later": 1,
+    "stops": 0,
+    "fares_eur": {
+      "adult": "109.98",
+      "child": "87.98",
+      "infant": "54.99"
+    }
+  },
+  {
+    "mode": "coach",
+    "carrier": "Demo Coach",
+    "origin_place": "Madrid South bus station",
+    "destination_place": "Frankfurt bus station",
+    "depart": "20:00",
+    "arrive": "23:45",
+    "arrive_days_later": 1,
+    "stops": 1,
+    "fares_eur": {
+      "adult": "94.98",
+      "child": "75.98",
+      "infant": "47.99"
+    }
+  },
+  {
+    "mode": "train",
+    "carrier": "Demo Rail",
+    "origin_place": "Madrid Atocha",
+    "destination_place": "Frankfurt Hbf",
+    "depart": "06:30",
+    "arrive": "23:10",
+    "arrive_days_later": 0,
+    "stops": 3
+  },
+  {
+    "mode": "train",
+    "carrier": "Demo Rail",
+    "origin_place": "Madrid Atocha",
+    "destination_place": "Frankfurt Hbf",
+    "depart": "13:30",
+    "arrive": "11:50",
+    "arrive_days_later": 1,
+    "stops": 3
+  }
+]

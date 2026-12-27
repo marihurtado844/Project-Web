@@ -1,0 +1,97 @@
+[
+  {
+    "mode": "flight",
+    "carrier": "Demo Air",
+    "origin_place": "ZAZ",
+    "destination_place": "MUC",
+    "depart": "06:45",
+    "arrive": "12:20",
+    "arrive_days_later": 0,
+    "stops": 1,
+    "fares_eur": {
+      "adult": "168.40",
+      "child": "142.10",
+      "infant": "35.00"
+    }
+  },
+  {
+    "mode": "flight",
+    "carrier": "Demo Air",
+    "origin_place": "BCN",
+    "destination_place": "MUC",
+    "depart": "10:05",
+    "arrive": "12:10",
+    "arrive_days_later": 0,
+    "stops": 0,
+    "fares_eur": {
+      "adult": "74.90",
+      "child": "66.50",
+      "infant": "28.00"
+    }
+  },
+  {
+    "mode": "flight",
+    "carrier": "Demo Air",
+    "origin_place": "MAD",
+    "destination_place": "MUC",
+    "depart": "16:20",
+    "arrive": "18:50",
+    "arrive_days_later": 0,
+    "stops": 0,
+    "fares_eur": {
+      "adult": "89.50",
+      "child": "78.20",
+      "infant": "28.00"
+    }
+  },
+  {
+    "mode": "coach",
+    "carrier": "Demo Coach",
+    "origin_place": "Zaragoza bus station",
+    "destination_place": "Munich bus station",
+    "depart": "12:40",
+    "arrive": "13:55",
+    "arrive_days_later": 1,
+    "stops": 1,
+    "fares_eur": {
+      "adult": "98.98",
+      "child": "79.98",
+      "infant": "49.99"
+    }
+  },
+  {
+    "mode": "coach",
+    "carrier": "Demo Coach",
+    "origin_place": "Zaragoza bus station",
+    "destination_place": "Munich bus station",
+    "depart": "21:15",
+    "arrive": "21:40",
+    "arrive_days_later": 1,
+    "stops": 2,
+    "fares_eur": {
+      "adult": "84.98",
+      "child": "68.98",
+      "infant": "42.99"
+    }
+  },
+  {
+    "mode": "train",
+    "carrier": "Demo Rail",
+    "origin_place": "Zaragoza-Delicias",
+    "destination_place": "Munich Hbf",
+    "depart": "06:20",
+    "arrive": "22:35",
+    "arrive_days_later": 0,
+    "stops": 3
+  },
+  {
+    "mode": "train",
+    "carrier": "Demo Rail",
+    "origin_place": "Zaragoza-Delicias",
+    "destination_place": "Munich Hbf",
+    "depart": "15:10",
+    "arrive": "12:25",
+    "arrive_days_later": 1,
+    "stops": 4
+  }
+]
