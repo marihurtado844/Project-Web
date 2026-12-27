@@ -27,6 +27,8 @@ class Settings(BaseSettings):
     # SerpApi took 3.7-6.8 s to process the searches of #49, plus the network.
     serpapi_api_key: SecretStr | None = None
     serpapi_timeout_seconds: float = Field(default=15.0, gt=0)
+    # Coaches from BlaBlaCar Bus's open timetable (no key, no prices). Off in tests.
+    blablacar_timetable: bool = True
 
 
 class MissingSettingsError(RuntimeError):

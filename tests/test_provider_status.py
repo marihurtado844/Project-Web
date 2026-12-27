@@ -121,7 +121,7 @@ def test_each_outcome_has_its_status(client: TestClient, use, behaviour: object,
 
     assert response.status_code == 201
     assert response.json()["providers"] == [
-        {"provider": "Coaches", "direction": "outbound", "status": status}
+        {"provider": "Coaches", "direction": "outbound", "status": status, "until": None}
     ]
 
 

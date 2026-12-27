@@ -2,7 +2,7 @@
 // without it, the last search made in this tab, which the form keeps in sessionStorage.
 import { api, whileBusy } from "./api.js";
 import {
-  LOCALE, TIME_ZONE, datesText, plural, routeText, travellersText, tripTypeText,
+  LOCALE, TIME_ZONE, datesText, formatDay, plural, routeText, travellersText, tripTypeText,
 } from "./format.js";
 import { currentUser } from "./nav.js";
 
@@ -525,6 +525,9 @@ const STATUS_TEXT = {
   quota_exhausted: (p, d) =>
     `${p} has used up its searches for this month${d}, so its options are missing.`,
   no_coverage: (p, d) => `${p} does not cover this route${d}.`,
+  not_published: (p, d, until) =>
+    `${p} has published its timetable only until ${until ? formatDay(until) : "a closer date"}${d}. ` +
+    "Search an earlier date to see its options.",
   no_results: (p, d) => `${p} found no options${d}.`,
 };
 
@@ -532,10 +535,10 @@ const STATUS_TEXT = {
  * and status, in the order the API gave them. */
 function problems(statuses) {
   const grouped = new Map();
-  for (const { provider, direction, status } of statuses ?? []) {
+  for (const { provider, direction, status, until } of statuses ?? []) {
     if (status === "ok" || !STATUS_TEXT[status]) continue;
     const key = `${provider}\u0000${status}`;
-    if (!grouped.has(key)) grouped.set(key, { provider, status, directions: [] });
+    if (!grouped.has(key)) grouped.set(key, { provider, status, until, directions: [] });
     grouped.get(key).directions.push(direction);
   }
   return [...grouped.values()];
@@ -552,9 +555,10 @@ function renderProviderStatus(result, fromStorage) {
   $("#provider-status").hidden = list.length === 0;
   const roundTrip = result.search.trip_type === "round_trip";
   $("#provider-status-list").replaceChildren(
-    ...list.map(({ provider, status, directions }) => {
+    ...list.map(({ provider, status, until, directions }) => {
       const item = el("li", `status-${status}`);
-      item.append(el("span", "", STATUS_TEXT[status](provider, directionText(directions, roundTrip))));
+      const text = STATUS_TEXT[status](provider, directionText(directions, roundTrip), until);
+      item.append(el("span", "", text));
       if (RETRYABLE.has(status)) {
         const retry = el("button", "secondary retry", "Try again");
         retry.type = "button";
