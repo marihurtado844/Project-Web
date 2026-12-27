@@ -180,3 +180,33 @@ class SearchResultOut(BaseModel):
 
     search_id: int
     options: list[TravelOptionOut]
+
+
+class SearchOut(BaseModel):
+    """A saved search, as the user entered it."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    origin_city: str
+    destination_city: str
+    trip_type: Literal["one_way", "round_trip"]
+    departure_date: date
+    return_date: date | None
+    adults: int
+    children: int
+    infants: int
+    is_saved: bool
+    created_at: datetime
+
+    @field_validator("created_at")
+    @classmethod
+    def _assume_utc(cls, value: datetime) -> datetime:
+        return _as_utc(value)
+
+
+class SearchDetailOut(SearchResultOut):
+    """The answer to GET /api/searches/{id}: what POST returns, plus the search itself,
+    so the results page reads both the same way."""
+
+    search: SearchOut
