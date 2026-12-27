@@ -404,14 +404,38 @@ a.button.secondary:hover {
 .option-card .amount {
   font-size: 1.375rem;
   font-weight: 700;
+  line-height: 1.2;
 }
 .option-card .amount.unavailable {
   font-size: 1rem;
   font-weight: 600;
   color: var(--muted);
 }
-.option-card .price-note {
+.option-card .amount.unverified {
   color: var(--muted);
+}
+.option-card .price-note {
+  max-width: 16rem;
+  margin-left: auto;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+.option-card:focus-visible {
+  outline: 3px solid var(--focus);
+}
+
+.cheapest-banner {
+  margin-bottom: 1.25rem;
+  padding: 0.75rem 1rem;
+  background: #eff6ff;
+  border-left: 4px solid var(--primary);
+  border-radius: var(--radius);
+}
+.cheapest-banner p {
+  margin: 0;
+}
+.cheapest-banner p + p {
+  margin-top: 0.25rem;
 }
 .option-card .source {
   grid-area: source;
@@ -430,6 +454,9 @@ a.button.secondary:hover {
   }
   .option-card .price {
     text-align: left;
+  }
+  .option-card .price-note {
+    margin-left: 0;
   }
 }
 

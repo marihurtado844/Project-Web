@@ -120,3 +120,11 @@ def test_results_page_has_sort_tabs_and_an_edit_link(client: TestClient) -> None
     assert [b.get("tabindex") for b in tabs] == [None, "-1", "-1"]
     assert 'role="tabpanel"' in html
     assert 'id="edit-link"' in html
+
+
+def test_results_page_has_a_cheapest_banner(client: TestClient) -> None:
+    html = client.get("/results").text
+
+    assert 'id="cheapest-banner"' in html
+    # Before the tabs, so it is read before the list.
+    assert html.index('id="cheapest-banner"') < html.index('role="tablist"')
