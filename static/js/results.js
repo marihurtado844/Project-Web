@@ -1,11 +1,11 @@
 // The results page. It shows one search: ?id=<n> is read from the API (owners only);
 // without it, the last search made in this tab, which the form keeps in sessionStorage.
 import { api } from "./api.js";
+import {
+  LOCALE, TIME_ZONE, datesText, plural, routeText, travellersText, tripTypeText,
+} from "./format.js";
 
 const LAST_SEARCH_KEY = "lastSearch";
-// Every city is in Spain or Germany, which share this time zone (see TRIP_TIMEZONE).
-const TIME_ZONE = "Europe/Madrid";
-const LOCALE = "en-GB";
 
 const MODES = { flight: "Flight", coach: "Coach", train: "Train" };
 
@@ -18,24 +18,11 @@ const $ = (selector) => document.querySelector(selector);
 const timeFormat = new Intl.DateTimeFormat(LOCALE, {
   hour: "2-digit", minute: "2-digit", timeZone: TIME_ZONE,
 });
-const dayFormat = new Intl.DateTimeFormat(LOCALE, {
-  weekday: "short", day: "numeric", month: "short", year: "numeric", timeZone: TIME_ZONE,
-});
 const quoteFormat = new Intl.DateTimeFormat(LOCALE, {
   day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: TIME_ZONE,
 });
 const dateKey = new Intl.DateTimeFormat("en-CA", { timeZone: TIME_ZONE }); // YYYY-MM-DD
 const euros = new Intl.NumberFormat(LOCALE, { style: "currency", currency: "EUR" });
-
-function plural(count, one, many) {
-  return `${count} ${count === 1 ? one : many}`;
-}
-
-/** A plain date from the API ("2027-02-10") shown as "Wed, 10 Feb 2027". */
-function formatDay(isoDate) {
-  // Noon UTC is the same calendar day in Europe, whatever the season.
-  return dayFormat.format(new Date(`${isoDate}T12:00:00Z`));
-}
 
 function formatDuration(minutes) {
   const hours = Math.floor(minutes / 60);
@@ -52,13 +39,6 @@ function formatStops(stops) {
 function daysLater(departAt, arriveAt) {
   const day = (iso) => Date.parse(`${dateKey.format(new Date(iso))}T00:00:00Z`);
   return Math.round((day(arriveAt) - day(departAt)) / 86400000);
-}
-
-function travellersText(search) {
-  const parts = [plural(search.adults, "adult", "adults")];
-  if (search.children) parts.push(plural(search.children, "child", "children"));
-  if (search.infants) parts.push(plural(search.infants, "infant", "infants"));
-  return parts.join(", ");
 }
 
 // ---------------------------------------------------------------------------
@@ -424,14 +404,9 @@ function editUrl(search) {
 
 function renderSummary(search, cityNames) {
   const name = (id) => cityNames[id] ?? id;
-  const roundTrip = search.trip_type === "round_trip";
-  $("#summary-route").textContent =
-    `${name(search.origin_city)} ${roundTrip ? "⇄" : "→"} ${name(search.destination_city)}`;
-  const dates = roundTrip
-    ? `${formatDay(search.departure_date)} – ${formatDay(search.return_date)}`
-    : formatDay(search.departure_date);
+  $("#summary-route").textContent = routeText(search, cityNames);
   $("#summary-details").textContent =
-    ` · ${dates} · ${travellersText(search)} · ${roundTrip ? "Round trip" : "One way"}`;
+    ` · ${datesText(search)} · ${travellersText(search)} · ${tripTypeText(search)}`;
   $("#edit-link").href = editUrl(search);
   $("#empty-link").href = editUrl(search);
   $("#summary").hidden = false;

@@ -2,6 +2,7 @@ from collections.abc import Sequence
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, status
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 from starlette.concurrency import run_in_threadpool
 
@@ -58,6 +59,23 @@ async def create_search(
         save_search, db, body, options, user.id if user is not None else None
     )
     return _detail(search)
+
+
+@router.get(
+    "",
+    response_model=list[SearchOut],
+    summary="The signed-in user's searches",
+    description="Newest first. Only the user's own searches; anonymous searches never appear.",
+    responses=error_responses(NotLoggedInError),
+)
+def list_searches(user: CurrentUser, db: DB) -> list[SearchOut]:
+    searches = db.scalars(
+        select(Search)
+        .where(Search.user_id == user.id)
+        # id breaks ties: SQLite keeps created_at to the second.
+        .order_by(Search.created_at.desc(), Search.id.desc())
+    )
+    return [SearchOut.model_validate(search) for search in searches]
 
 
 @router.get(
