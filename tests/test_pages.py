@@ -260,3 +260,10 @@ def test_results_page_shows_provider_status_with_retry(client: TestClient) -> No
     assert 'new Set(["timeout", "error"])' in script
     # A second click while the retry is on its way sends nothing.
     assert 'whileBusy(button, "Asking…"' in script
+
+
+def test_results_page_says_until_when_a_timetable_is_published(client: TestClient) -> None:
+    script = client.get("/static/js/results.js").text
+
+    assert "not_published: (p, d, until) =>" in script
+    assert "has published its timetable only until" in script

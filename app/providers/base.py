@@ -46,7 +46,9 @@ class ProviderOption(BaseModel):
     is_demo: bool = False
 
 
-ProviderStatus = Literal["ok", "no_results", "no_coverage", "timeout", "quota_exhausted", "error"]
+ProviderStatus = Literal[
+    "ok", "no_results", "no_coverage", "not_published", "timeout", "quota_exhausted", "error"
+]
 
 
 class ProviderError(Exception):

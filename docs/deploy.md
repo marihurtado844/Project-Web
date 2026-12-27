@@ -59,6 +59,7 @@ alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port $PORT --proxy
    | `SEARCH_LIMIT_PER_HOUR` | Optional. Searches per visitor IP or signed-in user per hour. Default `20`. |
    | `SERPAPI_API_KEY` | The SerpApi key (<https://serpapi.com/manage-api-key>). Without it, flights come from the demo data. |
    | `SERPAPI_TIMEOUT_SECONDS` | Optional. Seconds to wait for SerpApi. Default `15`. |
+   | `BLABLACAR_TIMETABLE` | Optional. `false` turns off the real coach timetable (the demo coaches come back). Default `true`. |
    | `PROVIDER_TIMEOUT_SECONDS` | Optional. Seconds each provider gets for one direction before its status is `timeout`. Default `20`. |
    | `PROVIDER_CACHE_TTL_MINUTES` | Optional. Minutes a provider's answer is reused for the same trip. Default `60`. |
    | `PYTHON_VERSION` | `3.13.5` |

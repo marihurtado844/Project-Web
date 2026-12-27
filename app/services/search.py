@@ -85,6 +85,7 @@ async def collect_options(
     misses = [i for i in range(len(jobs)) if i not in keys or keys[i] not in cached]
     results: list[list[ProviderOption]] = [cached.get(keys.get(i, ""), []) for i in range(len(jobs))]
     status: list[ProviderStatus] = ["ok" if results[i] else "no_results" for i in range(len(jobs))]
+    until: dict[int, str] = {}  # "not_published": the last day of the provider's timetable.
     answers = await asyncio.gather(
         *(_ask(jobs[i][1], search, jobs[i][0], timeout) for i in misses), return_exceptions=True
     )
@@ -92,6 +93,8 @@ async def collect_options(
         if isinstance(answer, ProviderError):
             logger.warning("Provider failed, searching without it: %s", answer)
             status[i] = answer.status
+            if getattr(answer, "until", None) is not None:
+                until[i] = answer.until.isoformat()
         elif isinstance(answer, BaseException):
             raise answer  # A bug, not a provider problem.
         else:
@@ -109,6 +112,7 @@ async def collect_options(
         options=[option for options in results for option in options],
         statuses=[
             {"provider": provider.name, "direction": direction, "status": status[i]}
+            | ({"until": until[i]} if i in until else {})
             for i, (direction, provider) in enumerate(jobs)
         ],
     )
