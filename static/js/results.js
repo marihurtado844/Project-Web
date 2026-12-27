@@ -62,20 +62,48 @@ function travellersText(search) {
 }
 
 // ---------------------------------------------------------------------------
-// Sorting. Unpriced options stay in the list and come last when sorting by price.
+// Group price. Fares differ by age, so the group total is the main figure and the
+// average per traveller is only a guide. fare_basis says what the provider's number is:
+//   group_total  the whole group      -> average = total / travellers
+//   per_person   one traveller        -> total = price x travellers
+//   unknown      not verified         -> shown as given, left out of comparisons
 // ---------------------------------------------------------------------------
+
+function travellerCount(search) {
+  return search.adults + search.children + search.infants;
+}
+
+/** {total, average, comparable} for an option, or null when it has no price. */
+function groupPrice(option, travellers) {
+  const price = option.price_total_eur;
+  if (price === null) return null;
+  if (option.fare_basis === "group_total") {
+    return { total: price, average: price / travellers, comparable: true };
+  }
+  if (option.fare_basis === "per_person") {
+    return { total: price * travellers, average: price, comparable: true };
+  }
+  return { total: price, average: null, comparable: false };
+}
+
+// ---------------------------------------------------------------------------
+// Sorting by price: comparable group totals first, then prices whose basis is not
+// confirmed, then options with no price. Every option stays in the list.
+// ---------------------------------------------------------------------------
+
+/** 0 = comparable, 1 = price with an unknown basis, 2 = no price. */
+function priceRank(option) {
+  if (!option.group) return 2;
+  return option.group.comparable ? 0 : 1;
+}
 
 const byDeparture = (a, b) => Date.parse(a.depart_at) - Date.parse(b.depart_at);
 
 const SORTS = {
-  cheapest: (a, b) => {
-    const pa = a.price_total_eur;
-    const pb = b.price_total_eur;
-    if (pa === null && pb === null) return byDeparture(a, b);
-    if (pa === null) return 1;
-    if (pb === null) return -1;
-    return pa - pb || byDeparture(a, b);
-  },
+  cheapest: (a, b) =>
+    priceRank(a) - priceRank(b) ||
+    (a.group && b.group ? a.group.total - b.group.total : 0) ||
+    byDeparture(a, b),
   fastest: (a, b) => a.duration_min - b.duration_min || byDeparture(a, b),
   all: byDeparture,
 };
@@ -92,9 +120,36 @@ function el(tag, className, text) {
   return node;
 }
 
-function card(option) {
+function priceBlock(option, travellers) {
+  const price = el("div", "price");
+  const group = option.group;
+  if (!group) {
+    price.append(el("p", "amount unavailable", "Fare unavailable"));
+    return price;
+  }
+  if (!group.comparable) {
+    price.append(el("p", "amount unverified", euros.format(group.total)));
+    price.append(
+      el("p", "price-note", "Price basis not confirmed. Left out of the price comparison."),
+    );
+    return price;
+  }
+  price.append(el("p", "amount", euros.format(group.total)));
+  const who = plural(travellers, "traveller", "travellers");
+  price.append(el("p", "price-note", `Total for ${who}`));
+  // One traveller: the average is the total, so it would only repeat it.
+  if (travellers > 1) {
+    price.append(el("p", "price-note", `Average ${euros.format(group.average)} per traveller`));
+  }
+  return price;
+}
+
+function card(option, travellers) {
   const item = el("li");
   const article = el("article", `option-card mode-${option.mode}`);
+  // The cheapest banner links here.
+  article.id = `option-${option.id}`;
+  article.tabIndex = -1;
   // The heading gives each card a name in the screen reader's list of headings.
   const heading = el("h3", "option-title");
   heading.append(el("span", "mode", MODES[option.mode] ?? option.mode));
@@ -123,14 +178,7 @@ function card(option) {
     el("p", "facts", `${formatDuration(option.duration_min)} · ${formatStops(option.stops)}`),
   );
 
-  const price = el("p", "price");
-  if (option.price_total_eur === null) {
-    price.append(el("span", "amount unavailable", "Fare unavailable"));
-  } else {
-    price.append(el("span", "amount", euros.format(option.price_total_eur)));
-    price.append(el("span", "price-note", " total"));
-  }
-  article.append(price);
+  article.append(priceBlock(option, travellers));
 
   const source = el("p", "source");
   source.append(`Source: ${option.provider} · Quoted `);
@@ -145,7 +193,7 @@ function card(option) {
 
 const DIRECTIONS = { outbound: "Outbound", return: "Return" };
 
-function renderOptions(options, sort) {
+function renderOptions(options, sort, travellers) {
   const panel = $("#options-panel");
   const directions = [...new Set(options.map((option) => option.direction))];
   const sections = directions.map((direction) => {
@@ -158,14 +206,14 @@ function renderOptions(options, sort) {
       section.append(el("h2", "visually-hidden", plural(list.length, "option", "options")));
     }
     const ol = el("ol", "option-list");
-    ol.append(...list.map(card));
+    ol.append(...list.map((option) => card(option, travellers)));
     section.append(ol);
     return section;
   });
   panel.replaceChildren(...sections);
 }
 
-function setupTabs(options) {
+function setupTabs(options, travellers) {
   const tabs = [...document.querySelectorAll("[role=tab]")];
   const panel = $("#options-panel");
 
@@ -176,7 +224,7 @@ function setupTabs(options) {
       other.tabIndex = selected ? 0 : -1;
     }
     panel.setAttribute("aria-labelledby", tab.id);
-    renderOptions(options, tab.dataset.sort);
+    renderOptions(options, tab.dataset.sort, travellers);
     if (focus) tab.focus();
   }
 
@@ -229,6 +277,44 @@ function renderSummary(search, cityNames) {
   $("#empty-link").href = editUrl(search);
   $("#summary").hidden = false;
   document.title = `${name(search.origin_city)} to ${name(search.destination_city)} · Project-Web`;
+}
+
+/** One line per direction: the cheapest option whose group total can be compared. */
+function renderCheapest(options, travellers) {
+  const banner = $("#cheapest-banner");
+  const directions = [...new Set(options.map((option) => option.direction))];
+  const lines = [];
+  for (const direction of directions) {
+    const best = options
+      .filter((option) => option.direction === direction && option.group?.comparable)
+      .sort(SORTS.cheapest)[0];
+    if (!best) continue;
+    const line = el("p");
+    const label = directions.length > 1 ? `Cheapest ${direction}: ` : "Cheapest option: ";
+    line.append(el("strong", "", label));
+    line.append(`${euros.format(best.group.total)} for ${plural(travellers, "traveller", "travellers")}`);
+    if (travellers > 1) line.append(` (average ${euros.format(best.group.average)})`);
+    line.append(" · ");
+    const link = el(
+      "a",
+      "",
+      `${MODES[best.mode] ?? best.mode}${best.carrier ? `, ${best.carrier}` : ""}, ` +
+        `${timeFormat.format(new Date(best.depart_at))} ${best.origin_place} → ` +
+        `${timeFormat.format(new Date(best.arrive_at))} ${best.destination_place}`,
+    );
+    link.href = `#option-${best.id}`;
+    // The card is in the current tab whatever the sort, since every tab shows every option.
+    link.addEventListener("click", (event) => {
+      event.preventDefault();
+      const target = document.querySelector(`#option-${best.id}`);
+      target.scrollIntoView({ block: "center" });
+      target.focus({ preventScroll: true });
+    });
+    line.append(link);
+    lines.push(line);
+  }
+  banner.replaceChildren(...lines);
+  banner.hidden = lines.length === 0;
 }
 
 function showEmpty(title, text, linkText) {
@@ -303,9 +389,15 @@ async function main() {
     );
     return;
   }
-  $("#demo-banner").hidden = !result.options.some((option) => option.is_demo);
+  const travellers = travellerCount(result.search);
+  const options = result.options.map((option) => ({
+    ...option,
+    group: groupPrice(option, travellers),
+  }));
+  $("#demo-banner").hidden = !options.some((option) => option.is_demo);
+  renderCheapest(options, travellers);
   $("#results").hidden = false;
-  setupTabs(result.options);
+  setupTabs(options, travellers);
 }
 
 main();
