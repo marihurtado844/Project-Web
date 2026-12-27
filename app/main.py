@@ -21,6 +21,8 @@ def create_app(settings: Settings) -> FastAPI:
     app.state.provider_cache_ttl = timedelta(minutes=settings.provider_cache_ttl_minutes)
     app.state.providers = searches.build_providers(settings)
     app.state.provider_timeout = settings.provider_timeout_seconds
+    app.state.recommendation_limiter = RateLimiter(settings.recommendation_limit_per_hour)
+    app.state.assistant = searches.build_assistant(settings)
 
     # Signed (not encrypted) cookie holding only {"user_id": ...}; see docs/decisions.md.
     app.add_middleware(

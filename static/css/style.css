@@ -941,6 +941,36 @@ main.home:focus {
   min-height: 36px;
   padding: 0.25rem 0.875rem;
 }
+.assistant {
+  margin-bottom: 1.25rem;
+  padding: 1rem 1.25rem;
+  background: var(--surface);
+  border: 1px solid #d9dce1;
+  border-left: 4px solid var(--primary);
+  border-radius: var(--radius);
+}
+.assistant-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+}
+.assistant-head h2 {
+  margin: 0;
+  font-size: 1.125rem;
+}
+.assistant-note {
+  margin: 0.25rem 0 0;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+.assistant-text {
+  margin-top: 0.75rem;
+  /* The model writes plain text with line breaks. */
+  white-space: pre-line;
+  line-height: 1.55;
+}
 .retry-message {
   margin: 0.25rem 0 0;
   color: var(--error);

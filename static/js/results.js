@@ -516,6 +516,102 @@ function setupSave(result, fromStorage) {
 }
 
 // ---------------------------------------------------------------------------
+// Trip assistant: signed-in users ask for an explanation, streamed as plain text.
+// A stream that fails half-way ends with NUL and a message (see the API docs).
+// ---------------------------------------------------------------------------
+
+const STREAM_ERROR = "\u0000";
+const INTERRUPTED = "The trip assistant stopped before finishing. Please try again.";
+
+async function setupAssistant(result, fromStorage) {
+  let user = null;
+  try {
+    user = await currentUser;
+  } catch {
+    return; // Cannot tell who is logged in: leave the assistant out.
+  }
+  if (!user) return;
+  const section = $("#assistant");
+  const button = $("#assistant-button");
+  const output = $("#assistant-text");
+  const message = $("#assistant-message");
+  section.hidden = false;
+  if (result.recommendation) {
+    output.textContent = result.recommendation;
+    output.hidden = false;
+    button.hidden = true;
+    return;
+  }
+
+  let failedOnce = false;
+  function fail(text) {
+    message.textContent = text;
+    failedOnce = true;
+  }
+
+  button.addEventListener("click", async () => {
+    await whileBusy(button, "Thinking…", async () => {
+      message.textContent = "";
+      output.textContent = "";
+      let response;
+      try {
+        response = await fetch(`/api/searches/${result.search_id}/recommendation`, {
+          method: "POST",
+          credentials: "same-origin",
+        });
+      } catch {
+        fail("Could not reach the server. Check your connection and try again.");
+        return;
+      }
+      if (!response.ok) {
+        const data = await response.json().catch(() => null);
+        if (response.status === 404) {
+          fail("This search was made before you logged in. Search again while logged in to use the trip assistant.");
+        } else {
+          fail(data?.error?.message ?? "Something went wrong. Please try again.");
+        }
+        return;
+      }
+      // Announced once, when the whole text is there, not word by word.
+      output.hidden = false;
+      output.setAttribute("aria-busy", "true");
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder();
+      let text = "";
+      let failed = false;
+      try {
+        for (;;) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          text += decoder.decode(value, { stream: true });
+          const cut = text.indexOf(STREAM_ERROR);
+          if (cut !== -1) {
+            failed = true;
+            output.textContent = text.slice(0, cut);
+            fail(text.slice(cut + 1) || INTERRUPTED);
+            break;
+          }
+          output.textContent = text;
+        }
+        text += decoder.decode();
+      } catch {
+        failed = true;
+        fail(INTERRUPTED);
+      } finally {
+        output.removeAttribute("aria-busy");
+      }
+      if (failed) return;
+      output.textContent = text.trim();
+      button.hidden = true;
+      result.recommendation = text.trim();
+      if (fromStorage) sessionStorage.setItem(LAST_SEARCH_KEY, JSON.stringify(result));
+    });
+    // After whileBusy, which puts the old label back.
+    if (failedOnce) button.textContent = "Try again";
+  });
+}
+
+// ---------------------------------------------------------------------------
 // Provider status: a short line for each provider that found nothing, with
 // "Try again" for the ones that may answer next time (timeout, error).
 // ---------------------------------------------------------------------------
@@ -687,6 +783,7 @@ async function main() {
     );
     return;
   }
+  setupAssistant(result, fromStorage);
   const travellers = travellerCount(result.search);
   const options = result.options.map((option) => ({
     ...option,

@@ -62,7 +62,7 @@ See the table in README section 4. Rules that are not obvious from the columns:
 | `GET /api/searches` | Signed in | `?saved=true` returns favourites only. |
 | `PATCH /api/searches/{id}` | Owner | Body `{"is_saved": true}`. |
 | `POST /api/searches/{id}/retry` | Owner, or anyone for a search without an account | Asks again the providers whose status is `timeout` or `error`, adds their options and updates their status. Counts for the hourly limit. |
-| `POST /api/searches/{id}/recommendation` | Owner | Streams the answer. Only if time allows. |
+| `POST /api/searches/{id}/recommendation` | Owner | Streams the trip assistant's explanation as `text/plain` and saves it when it completes. Asking again streams the saved text. A stream that stops half-way ends with a NUL character and a message, and nothing is saved. Errors: 404, 409 `no_options`, 429 `too_many_recommendations` or `assistant_busy`, 503 `assistant_unavailable`. |
 
 ## Providers
 

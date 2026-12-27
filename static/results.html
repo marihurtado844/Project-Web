@@ -59,6 +59,17 @@
       <p id="retry-message" class="retry-message" aria-live="polite"></p>
     </section>
 
+    <!-- Signed-in users only: an AI explanation of the options, streamed. -->
+    <section id="assistant" class="assistant" aria-labelledby="assistant-title" hidden>
+      <div class="assistant-head">
+        <h2 id="assistant-title">Trip assistant</h2>
+        <button type="button" id="assistant-button" class="secondary">Explain my options</button>
+      </div>
+      <p class="assistant-note">An AI explains the options below, using only the prices and times shown on this page. Check them before you book.</p>
+      <div id="assistant-text" class="assistant-text" aria-live="polite" hidden></div>
+      <p id="assistant-message" class="retry-message" role="status"></p>
+    </section>
+
     <section id="cheapest-banner" class="cheapest-banner" aria-label="Cheapest option" hidden></section>
 
     <div id="results" class="results" hidden></div>

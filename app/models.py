@@ -15,6 +15,7 @@ from sqlalchemy import (
     Numeric,
     PrimaryKeyConstraint,
     String,
+    Text,
     UniqueConstraint,
     false,
     func,
@@ -102,6 +103,10 @@ class Search(Base):
         order_by="TravelOption.id",
     )
 
+    recommendation: Mapped["Recommendation | None"] = relationship(
+        back_populates="search", cascade="all, delete-orphan", passive_deletes=True
+    )
+
     def __repr__(self) -> str:
         return (
             f"Search(id={self.id!r}, {self.origin_city!r} -> {self.destination_city!r}, "
@@ -157,6 +162,33 @@ class TravelOption(Base):
 
     def __repr__(self) -> str:
         return f"TravelOption(id={self.id!r}, {self.mode!r}, {self.provider!r})"
+
+
+class Recommendation(Base):
+    """The trip assistant's explanation of a search's options, saved when it completes."""
+
+    __tablename__ = "recommendations"
+    __table_args__ = (
+        PrimaryKeyConstraint("id", name="pk_recommendations"),
+        # At most one per search: asking again shows the saved one.
+        UniqueConstraint("search_id", name="uq_recommendations_search_id"),
+    )
+
+    id: Mapped[int] = mapped_column()
+    search_id: Mapped[int] = mapped_column(
+        ForeignKey("searches.id", name="fk_recommendations_search_id_searches", ondelete="CASCADE")
+    )
+    text: Mapped[str] = mapped_column(Text)
+    # Which model wrote it (GROQ_MODEL at the time).
+    model: Mapped[str] = mapped_column(String(100))
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
+
+    search: Mapped[Search] = relationship(back_populates="recommendation")
+
+    def __repr__(self) -> str:
+        return f"Recommendation(id={self.id!r}, search_id={self.search_id!r})"
 
 
 class ProviderCacheEntry(Base):

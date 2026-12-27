@@ -245,3 +245,6 @@ class SearchDetailOut(SearchResultOut):
     providers: list[ProviderStatusOut] = Field(
         default_factory=list, description="Each provider's status, per direction."
     )
+    recommendation: str | None = Field(
+        default=None, description="The trip assistant's saved explanation, if it was asked for."
+    )
