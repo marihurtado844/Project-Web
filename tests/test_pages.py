@@ -87,7 +87,7 @@ def test_home_page_does_not_send_visitors_to_login(client: TestClient) -> None:
     "asset",
     ["/static/css/style.css", "/static/js/api.js", "/static/js/login.js",
      "/static/js/register.js", "/static/js/home.js", "/static/js/nav.js",
-     "/static/js/my-searches.js", "/static/js/results.js"],
+     "/static/js/my-searches.js", "/static/js/results.js", "/static/js/format.js"],
 )
 def test_static_assets_are_served(client: TestClient, asset: str) -> None:
     assert client.get(asset).status_code == 200
@@ -137,3 +137,12 @@ def test_results_page_has_a_cheapest_banner(client: TestClient) -> None:
     assert 'id="cheapest-banner"' in html
     # Before the tabs, so it is read before the list.
     assert html.index('id="cheapest-banner"') < html.index('role="tablist"')
+
+
+def test_my_searches_page_has_a_history_list_and_an_empty_state(client: TestClient) -> None:
+    html = client.get("/my-searches").text
+
+    assert 'id="history-list"' in html
+    assert 'id="empty"' in html
+    assert 'fetch' not in html  # the data comes from GET /api/searches in my-searches.js
+    assert 'api("/api/searches")' in client.get("/static/js/my-searches.js").text

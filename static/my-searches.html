@@ -32,7 +32,19 @@
     <div id="page-alert" class="alert" aria-live="polite"></div>
     <div id="content" hidden>
       <h1>My searches</h1>
-      <p>Your history and favourites will appear here soon.</p>
+      <p id="loading" class="muted">Loading your searches…</p>
+
+      <section id="history" aria-labelledby="history-title" hidden>
+        <h2 id="history-title" class="visually-hidden">History</h2>
+        <p id="history-count" class="muted"></p>
+        <ol id="history-list" class="history-list"></ol>
+      </section>
+
+      <section id="empty" class="card empty-state" hidden>
+        <h2>No searches yet</h2>
+        <p>Searches you make while logged in appear here, newest first.</p>
+        <a class="button" href="/">Search trips</a>
+      </section>
     </div>
   </main>
 </body>
