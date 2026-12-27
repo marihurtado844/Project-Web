@@ -72,6 +72,14 @@ curl -i https://<service-url>/api/health
 
 It returns HTTP 200 with `{"status":"ok"}` over HTTPS. Then open `/register` in the browser, create an account, and check that you land on the protected page. In Neon, **Tables → users** shows the new row.
 
+Then run the smoke test of the search flow (validation test 8). It needs only Python 3:
+
+```sh
+python3 scripts/smoke_test.py https://project-web-ansc.onrender.com
+```
+
+It searches signed out, registers, searches again, marks a favourite, finds it in My searches, logs out and back in, and checks that a second account cannot see it. It prints each step and ends with `PASSED`, or `FAILED:` and the step that broke (exit code 1). It leaves two `smoke-…@example.com` accounts and two searches in the database, and uses two of this machine's 20 searches per hour.
+
 ## Troubleshooting
 
 | In the Render logs | Cause |
