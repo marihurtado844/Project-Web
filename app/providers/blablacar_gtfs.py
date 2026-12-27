@@ -27,6 +27,7 @@ import httpx2
 from app.providers.base import (
     Direction,
     NoCoverage,
+    NotPublished,
     ProviderError,
     ProviderOption,
     ProviderTimeout,
@@ -43,17 +44,6 @@ MIN_CHANGE = timedelta(minutes=30)
 MAX_WAIT = timedelta(hours=12)
 MAX_TOTAL = timedelta(hours=48)
 MAX_OPTIONS = 12
-
-
-class NotPublished(ProviderError):
-    """The date is after the last day of the published timetable."""
-
-    status = "not_published"
-
-    def __init__(self, provider: str, until: date) -> None:
-        super().__init__(provider, f"timetable published until {until.isoformat()}")
-        # Shown on the page: "… has published its timetable only until …".
-        self.until = until
 
 
 @dataclass(frozen=True)

@@ -34,8 +34,10 @@ function formatDuration(minutes) {
   return rest === 0 ? `${hours} h` : `${hours} h ${rest} min`;
 }
 
-function formatStops(stops) {
-  return stops === 0 ? "Direct" : plural(stops, "stop", "stops");
+/** A flight makes stops; on a coach or a train the traveller changes vehicle. */
+function formatStops(stops, mode) {
+  if (stops === 0) return "Direct";
+  return mode === "flight" ? plural(stops, "stop", "stops") : plural(stops, "change", "changes");
 }
 
 /** How many calendar days after departure the trip arrives, in local time. */
@@ -184,7 +186,7 @@ function card(option, travellers, picker) {
   article.append(times);
 
   article.append(
-    el("p", "facts", `${formatDuration(option.duration_min)} · ${formatStops(option.stops)}`),
+    el("p", "facts", `${formatDuration(option.duration_min)} · ${formatStops(option.stops, option.mode)}`),
   );
 
   article.append(priceBlock(option, travellers));
@@ -696,6 +698,7 @@ async function main() {
   $("#demo-banner-text").textContent = demo === options.length
     ? "These options are invented for the demo. Prices and times are not real."
     : "Options marked Demo data are invented for the demo. The others are real quotes.";
+  $("#train-attribution").hidden = !options.some((option) => option.provider === "Transitous");
   const roundTrip = result.search.trip_type === "round_trip";
   if (!roundTrip) renderCheapest(options, travellers);
   $("#results").hidden = false;

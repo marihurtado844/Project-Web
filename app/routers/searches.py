@@ -20,6 +20,7 @@ from app.providers.base import Mode, TravelProvider
 from app.providers.demo import DemoProvider
 from app.providers.blablacar_gtfs import BlaBlaCarTimetableProvider
 from app.providers.serpapi import SerpApiProvider
+from app.providers.transitous import TransitousProvider
 from app.models import Search, User
 from app.rate_limit import RateLimiter, client_ip
 from app.schemas import (
@@ -50,6 +51,9 @@ def build_providers(settings: Settings) -> tuple[TravelProvider, ...]:
     if settings.blablacar_timetable:
         providers.append(BlaBlaCarTimetableProvider())
         demo_modes.discard("coach")
+    if settings.transitous_trains:
+        providers.append(TransitousProvider(contact=settings.transitous_contact))
+        demo_modes.discard("train")
     return (*providers, DemoProvider(modes=sorted(demo_modes)))
 
 

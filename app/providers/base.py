@@ -82,6 +82,17 @@ class NoCoverage(ProviderError):
     status = "no_coverage"
 
 
+class NotPublished(ProviderError):
+    """The date is after the last day of the provider's published timetable."""
+
+    status = "not_published"
+
+    def __init__(self, provider: str, until: date) -> None:
+        super().__init__(provider, f"timetable published until {until.isoformat()}")
+        # Shown on the page: "… has published its timetable only until …".
+        self.until = until
+
+
 class TravelProvider(Protocol):
     """A source of travel options."""
 

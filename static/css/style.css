@@ -963,6 +963,11 @@ main.home:focus {
 .cheapest-banner p + p {
   margin-top: 0.25rem;
 }
+.attribution {
+  margin: 1.5rem 0 0;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
 .option-card .source {
   grid-area: source;
   padding-top: 0.5rem;
