@@ -1,6 +1,8 @@
+> **Archived.** This note describes the first design (unofficial flight and coach sources, price per day, door-to-door search). It is kept for the project history. The current scope is in the [README](../../README.md) and in [design.md](../design.md).
+
 # Search: door-to-door price, price per day and call budget
 
-Back to [README](../README.md) · Tests: [validation.md](validation.md) · Design: [design.md](design.md)
+Back to [README](../../README.md) · Tests: [validation.md](validation.md) · Design: [design.md](design.md)
 
 This is the core logic of the app. Everything here runs in Python; the LLM never takes part. It is our current design: points marked **(V1…V6)** depend on a test in [validation.md](validation.md) and may change.
 

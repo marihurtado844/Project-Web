@@ -1,33 +1,34 @@
 # Design decisions
 
-For the report and the defence. Back to [README](../README.md) · Tests: [validation.md](validation.md)
+For the report and the defence. Back to [README](../README.md) · Design: [design.md](design.md) · Tests: [validation.md](validation.md)
 
 ## Decisions taken
 
 | # | Decision | Alternative rejected | Why |
-|---|---|---|---|
-| 1 | The **cheapest option is computed in Python**; the LLM only explains it | Ask the LLM to find or compare prices | LLMs invent numbers; a price must be traceable to a source |
-| 2 | **Free unofficial provider APIs + cache in the DB** | Official commercial APIs (Booking, Amadeus, Skyscanner, Google QPX) | All need a contract or a card, or were shut down; the brief forbids paid plans |
-| 3 | **Local `locations` table** (OurAirports + trainline stations) for autocomplete and nearby airports | Geocoding every query with Nominatim | No rate limit (Nominatim: 1 req/s), works offline, gives operator IDs |
-| 4 | Providers called **in parallel with a timeout each**, partial results allowed | Call them one after another and fail if one fails | One slow or broken source must not break the whole search |
-| 5 | Streaming with **`StreamingResponse` + `fetch` reader** | WebSockets / SSE library | Simplest thing that works over plain HTTP on Render; seen in class |
-| 6 | **Door-to-door price**: access and egress legs added to options that use a nearby airport | Show the flight price alone | A 30 € flight from Barcelona is not cheaper for someone in Zaragoza if getting to Barcelona costs 20 €; the comparison must be fair |
-| 7 | Access/egress priced with **reference fares** (checked by hand, with source and date), car estimate as fallback | Live price for every access leg | Live prices would add calls and another unofficial source; reference fares are traceable. Live prices are future work |
-| 8 | An option is a **list of legs**, each with `price_basis` and `price_source`; totals are computed from the legs | One price per option | Shows price per person and total correctly for every mode (per person, per booking, per vehicle) and says which parts are estimates |
-| 9 | **Call planner with a hard budget** (range calls, one ORS matrix, limited origin airports, cache first) | Every airport × every day × every provider | ~15–20 calls instead of ~126 for the example route; less rate limiting (which would lose the whole provider), faster searches |
-| 10 | **Synchronous search** (worst case ≈ one provider timeout) | Background job + polling, or streaming results | Simpler to build and test in the time we have; the call budget keeps it fast. Progressive results are future work |
-| 11 | Deutsche Bahn and Renfe moved to **future** | Keep them in the first version | The public DB API we planned is down; the replacement needs its own service and permission; Renfe has no prices |
-| 12 | **Price per day is committed**, with a guaranteed minimum (bus and car per day + best flight fare of the window) | Leave it as optional | Users plan with a range of dates; seeing which day is cheaper is the fastest way to decide. The full flight calendar depends on V2/V3 |
-| 13 | **Two price levels: "from" and exact**; the cheapest mark only on a confirmed day | Show "from" prices as if they were final | A "from" fare is for one seat and can be old; for groups the order of two days can flip |
-| 14 | **Build order:** cheapest door-to-door option first, then the price-per-day strip, then what the tests allow | Build the full calendar from the start | Every later step reuses the first; we always have something working |
-| 15 | Origin airports **ranked by Ryanair service**, no limit on arrival airports for flights | Rank by airport size; fixed limit at both ends | Size pushes out small low-cost airports (Girona, Reus); arrival airports cost no extra call |
-| 16 | **Signed session cookie** (Starlette `SessionMiddleware`, `itsdangerous`, signed with `SESSION_SECRET`; HttpOnly, SameSite=Lax, Secure in production, 14 days) holding only the user id | Sessions table in the database (cookie holds a random session id) · bearer token in JS | No extra table, migration or DB query per request; works with `fetch` streaming and keeps the token out of JavaScript. Trade-off: a stolen cookie stays valid until it expires and logout cannot revoke it server-side; changing `SESSION_SECRET` logs everyone out. Move to a sessions table if we need "log out everywhere" |
+| --- | --- | --- | --- |
+| 1 | Python computes every comparison. The model only explains. | Ask the model to find or compare prices. | Models invent numbers. A price must be traceable to a source. |
+| 2 | Only free sources with a documented API, no card. | Unofficial endpoints, paid plans. | The project must stay free and must not scrape. |
+| 3 | Providers run at the same time, each with a timeout. Partial results are allowed. | Call them one after another and fail if one fails. | One slow or broken source must not break the whole search. |
+| 4 | The answer is streamed with `StreamingResponse` and a `fetch` reader. | WebSockets or an SSE library. | Simplest thing that works over plain HTTP on Render. |
+| 5 | Signed session cookie holding only the user id. | A sessions table, or a token kept in JavaScript. | No extra table or query per request, and the token stays out of JavaScript. |
+| 6 | Another user's search returns 404, not 403. | 403. | Does not reveal that the search exists. |
+| 7 | Login is optional. Searching and the home page are public. An account is needed for history, favourites and the AI recommendation. | Login required from the first page. | Most travel apps work this way, and visitors can try the product before registering. The account protects what is personal and what costs quota. |
+| 8 | A cache, a per-IP limit and a monthly budget protect the quota. | No protection. | Anonymous visitors could use up the 250 monthly SerpApi searches. |
+| 9 | Age groups: adults 12+, children 2-11, infants under 2. | Adults only. | Matches the usual flight search tools, and providers price each group. |
+| 10 | The provider's group total is stored as returned. The page shows the group total first and an average per traveller. | Store a price per person. | Fares differ by age, so a per-person figure is not exact. |
+| 11 | A round trip is two one-way searches shown side by side. | A provider round-trip fare. | Works for every provider and allows mixed modes. It costs two searches. |
+| 12 | Every search is saved for signed-in users. Favourites are a flag (`is_saved`). | Save only what the user marks. | Gives a full history and a favourites list with one table. |
+| 13 | Closed city list with autocomplete. | Free text. | Each provider needs identifiers (airport codes, coach stops) that a list can carry. |
+| 14 | A demo provider with fixtures is built first. Real providers replace it one at a time. | Wait for the APIs before building the pages. | The pages can be built in parallel, the quota is saved, and there is always something to show. |
+| 15 | The repository is public under the MIT licence. | Private repository. | Transitous requires an open-source, non-commercial project. |
+| 16 | A monthly budget counts real provider calls. When it is spent, searches return demo data labelled "Demo data". | Show an error, or cap searches per user. | The app keeps working for everyone and the reserve is left for the defence. A per-IP limit alone cannot protect a monthly total. |
+| 17 | One rate limit for everyone (per IP, or per user when signed in). | A different limit for each session type. | The monthly budget is the real protection, so a second limit adds work and little safety. |
 
 ## Open decisions
 
 | Decision | Options | What decides it | Status |
-|---|---|---|---|
-| Flight data per day | A: best fare in the window only · B: daily calls for every route · C: daily detail when the user clicks a day · D: daily calls for the 2 best routes · E: Ryanair fare calendar (one call per route) | V2 and V3 in [validation.md](validation.md). Current lean: E if it works, otherwise C/D. A is the guaranteed minimum | Open |
-| How many days we confirm automatically | 2, 3 or more | V5 | Open (default 3) |
-| One-way only or also return trips | One-way (simpler) · return (a grid of outbound × return days) | Team | Open (lean: one-way first, return in the future) |
-| Price per person or total by default | Per person · total · remember the user's choice | Team | Open (both are always available with a switch) |
+| --- | --- | --- | --- |
+| Flight backup | Ignav or none. | Validation tests 2 and 6. | Open |
+| Trains and the trip assistant in the first version | Include or leave as future work. | Time left after the flights and coaches. | Open |
+| Password recovery and email verification | Brevo through its HTTPS API, or none. Verification does not block login. | Time left at the end. | Last, if time allows |
+| Several dates in one search | Single date or a fare-by-day view. | Quota left after the first version. | Future work |

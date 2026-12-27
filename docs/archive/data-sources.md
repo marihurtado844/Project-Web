@@ -1,6 +1,8 @@
+> **Archived.** This note describes the first design (unofficial flight and coach sources, price per day, door-to-door search). It is kept for the project history. The current scope is in the [README](../../README.md) and in [design.md](../design.md).
+
 # Data sources
 
-Back to [README](../README.md) · Search logic: [search.md](search.md) · Tests: [validation.md](validation.md) · Design: [design.md](design.md)
+Back to [README](../../README.md) · Search logic: [search.md](search.md) · Tests: [validation.md](validation.md) · Design: [design.md](design.md)
 
 All sources are free and need no card. **Type:** *official/open* = documented API or open data; *unofficial* = reads the operator's internal API, may break without notice.
 
