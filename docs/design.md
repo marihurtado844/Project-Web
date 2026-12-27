@@ -57,10 +57,11 @@ See the table in README section 4. Rules that are not obvious from the columns:
 | Route | Access | Notes |
 | --- | --- | --- |
 | `GET /api/cities` | Public | Closed city list for the autocomplete. |
-| `POST /api/searches` | Public | Rate limited: `SEARCH_LIMIT_PER_HOUR` (default 20) per visitor IP, or per user when signed in. Past it: 429 `too_many_searches` in the standard error format, with a `Retry-After` header and a message saying how many minutes to wait. |
+| `POST /api/searches` | Public | The answer lists each provider's status per direction (`ok`, `no_results`, `no_coverage`, `timeout`, `quota_exhausted`, `error`). Rate limited: `SEARCH_LIMIT_PER_HOUR` (default 20) per visitor IP, or per user when signed in. Past it: 429 `too_many_searches` in the standard error format, with a `Retry-After` header and a message saying how many minutes to wait. |
 | `GET /api/searches/{id}` | Owner | 404 for other users and for anonymous searches. |
 | `GET /api/searches` | Signed in | `?saved=true` returns favourites only. |
 | `PATCH /api/searches/{id}` | Owner | Body `{"is_saved": true}`. |
+| `POST /api/searches/{id}/retry` | Owner, or anyone for a search without an account | Asks again the providers whose status is `timeout` or `error`, adds their options and updates their status. Counts for the hourly limit. |
 | `POST /api/searches/{id}/recommendation` | Owner | Streams the answer. Only if time allows. |
 
 ## Providers

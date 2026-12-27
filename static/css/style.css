@@ -912,6 +912,44 @@ main.home:focus {
   outline: 3px solid var(--focus);
 }
 
+/* Providers that found nothing: one line each, "Try again" on the right. */
+.provider-status {
+  margin: 0 0 1.25rem;
+  padding: 0.5rem 1rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-left: 4px solid #b45309;
+  border-radius: var(--radius);
+}
+.provider-status ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.provider-status li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  padding: 0.375rem 0;
+}
+.provider-status li + li {
+  border-top: 1px solid var(--line);
+}
+.provider-status .retry {
+  min-height: 36px;
+  padding: 0.25rem 0.875rem;
+}
+.retry-message {
+  margin: 0.25rem 0 0;
+  color: var(--error);
+  font-weight: 600;
+}
+.retry-message:empty {
+  display: none;
+}
+
 .cheapest-banner {
   margin-bottom: 1.25rem;
   padding: 0.75rem 1rem;
