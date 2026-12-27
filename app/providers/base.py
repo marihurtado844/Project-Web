@@ -50,6 +50,9 @@ class TravelProvider(Protocol):
     """A source of travel options."""
 
     name: str
+    # Whether its answers are cached (services/provider_cache.py). A provider without the
+    # attribute counts as True, so a real provider cannot forget it and use up the quota.
+    cacheable: bool
 
     async def search(self, search: SearchRequest, direction: Direction) -> list[ProviderOption]:
         """Return the options of one direction, or an empty list if there are none."""

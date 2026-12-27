@@ -26,6 +26,7 @@ from app.schemas import (
     SearchUpdate,
     TravelOptionOut,
 )
+from app.services.provider_cache import ProviderCache
 from app.services.search import collect_options, save_search
 
 router = APIRouter(prefix="/searches", tags=["searches"])
@@ -48,6 +49,13 @@ def get_search_limiter(request: Request) -> RateLimiter:
 Limiter = Annotated[RateLimiter, Depends(get_search_limiter)]
 
 
+def get_provider_cache(request: Request, db: DB) -> ProviderCache:
+    return ProviderCache(db, request.app.state.provider_cache_ttl)
+
+
+Cache = Annotated[ProviderCache, Depends(get_provider_cache)]
+
+
 @router.post(
     "",
     status_code=status.HTTP_201_CREATED,
@@ -68,6 +76,7 @@ async def create_search(
     db: DB,
     providers: Providers,
     limiter: Limiter,
+    cache: Cache,
     request: Request,
 ) -> SearchDetailOut:
     # Checked here, after the body is valid, so a mistyped form does not use up a search.
@@ -75,7 +84,7 @@ async def create_search(
     retry_after = limiter.hit(key)
     if retry_after is not None:
         raise TooManySearchesError(retry_after)
-    options = await collect_options(body, providers)
+    options = await collect_options(body, providers, cache)
     # The session is synchronous, so the database work runs off the event loop.
     search = await run_in_threadpool(
         save_search, db, body, options, user.id if user is not None else None

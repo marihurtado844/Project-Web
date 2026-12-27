@@ -9,6 +9,7 @@ from sqlalchemy import (
     Date,
     DateTime,
     Float,
+    JSON,
     ForeignKey,
     Index,
     Numeric,
@@ -151,3 +152,29 @@ class TravelOption(Base):
 
     def __repr__(self) -> str:
         return f"TravelOption(id={self.id!r}, {self.mode!r}, {self.provider!r})"
+
+
+class ProviderCacheEntry(Base):
+    """One provider's answer for one leg, shared by every search that asks the same thing.
+
+    The key holds only the trip (provider, cities, date, direction, travellers, currency),
+    never who asked, so the cache has no personal data.
+    """
+
+    __tablename__ = "provider_cache"
+    __table_args__ = (
+        PrimaryKeyConstraint("id", name="pk_provider_cache"),
+        UniqueConstraint("key", name="uq_provider_cache_key"),
+        Index("ix_provider_cache_expires_at", "expires_at"),
+    )
+
+    id: Mapped[int] = mapped_column()
+    key: Mapped[str] = mapped_column(String(200))
+    provider: Mapped[str] = mapped_column(String(50))
+    # The options as ProviderOption JSON, each with the quoted_at the provider gave.
+    options: Mapped[list[dict]] = mapped_column(JSON)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+    def __repr__(self) -> str:
+        return f"ProviderCacheEntry({self.key!r}, expires_at={self.expires_at!r})"

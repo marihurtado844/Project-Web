@@ -1,3 +1,5 @@
+from datetime import timedelta
+
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.sessions import SessionMiddleware
@@ -16,6 +18,7 @@ SESSION_MAX_AGE = 14 * 24 * 60 * 60  # 14 days, in seconds
 def create_app(settings: Settings) -> FastAPI:
     app = FastAPI(title="Project-Web")
     app.state.search_limiter = RateLimiter(settings.search_limit_per_hour)
+    app.state.provider_cache_ttl = timedelta(minutes=settings.provider_cache_ttl_minutes)
 
     # Signed (not encrypted) cookie holding only {"user_id": ...}; see docs/decisions.md.
     app.add_middleware(
