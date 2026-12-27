@@ -1,5 +1,6 @@
-// My searches: every search the signed-in user ran, newest first. Each one opens the
-// results page with its saved options. Visitors go to the login page and come back here.
+// My searches: two tabs, History (every search of the signed-in user) and Favourites
+// (the saved ones), newest first. Each search opens the results page with its saved
+// options. Visitors go to the login page and come back here.
 import { api } from "./api.js";
 import {
   LOCALE, TIME_ZONE, datesText, routeText, travellersText, tripTypeText, plural,
@@ -43,8 +44,93 @@ function item(search, cityNames) {
   const when = el("time", "history-when", `Searched ${searchedFormat.format(new Date(search.created_at))}`);
   when.dateTime = search.created_at;
   link.append(when);
+  if (search.is_saved) {
+    link.append(pause(), el("span", "chip saved", "★ Favourite"));
+  }
   li.append(link);
   return li;
+}
+
+const LISTS = {
+  history: {
+    path: "/api/searches",
+    count: (n) => `${plural(n, "search", "searches")}, newest first.`,
+    emptyTitle: "No searches yet",
+    emptyText: "Searches you make while logged in appear here, newest first.",
+  },
+  favourites: {
+    path: "/api/searches?saved=true",
+    count: (n) => `${plural(n, "favourite", "favourites")}, newest first.`,
+    emptyTitle: "No favourites yet",
+    emptyText: "Open a search and press Save search to keep it here.",
+  },
+};
+
+let cityNames = {};
+let loadId = 0;
+
+/** Loads one list from the API and shows it in the panel. */
+async function showList(name) {
+  const list = LISTS[name];
+  const thisLoad = ++loadId;
+  $("#list-count").textContent = "Loading…";
+  let searches;
+  try {
+    searches = await api(list.path);
+  } catch (error) {
+    if (thisLoad !== loadId) return;
+    $("#list-count").textContent = "";
+    // The session may have ended since the page loaded.
+    if (error.status === 401) goToLogin();
+    else showError(error.message);
+    return;
+  }
+  // A quicker click on the other tab wins.
+  if (thisLoad !== loadId) return;
+  $("#history-list").replaceChildren(...searches.map((search) => item(search, cityNames)));
+  $("#list-count").textContent = searches.length ? list.count(searches.length) : "";
+  $("#empty-title").textContent = list.emptyTitle;
+  $("#empty-text").textContent = list.emptyText;
+  $("#empty").hidden = searches.length > 0;
+}
+
+/** History and Favourites tabs (ARIA tabs pattern, automatic activation). */
+function setupTabs() {
+  const tabs = [...document.querySelectorAll("[role=tab]")];
+  const panel = $("#list-panel");
+
+  function select(tab, focus) {
+    for (const other of tabs) {
+      const selected = other === tab;
+      other.setAttribute("aria-selected", String(selected));
+      other.tabIndex = selected ? 0 : -1;
+    }
+    panel.setAttribute("aria-labelledby", tab.id);
+    // #favourites in the address opens that tab, so it can be linked and reloaded.
+    const hash = tab.dataset.list === "favourites" ? "#favourites" : "";
+    window.history.replaceState(null, "", window.location.pathname + window.location.search + hash);
+    if (focus) tab.focus();
+    showList(tab.dataset.list);
+  }
+
+  for (const tab of tabs) {
+    tab.addEventListener("click", () => select(tab, false));
+    tab.addEventListener("keydown", (event) => {
+      const index = tabs.indexOf(tab);
+      const next = {
+        ArrowRight: tabs[(index + 1) % tabs.length],
+        ArrowLeft: tabs[(index - 1 + tabs.length) % tabs.length],
+        Home: tabs[0],
+        End: tabs[tabs.length - 1],
+      }[event.key];
+      if (next) {
+        event.preventDefault();
+        select(next, true);
+      }
+    });
+  }
+  const start = window.location.hash === "#favourites" ? tabs[1] : tabs[0];
+  select(start, false);
 }
 
 async function main() {
@@ -60,30 +146,13 @@ async function main() {
     return;
   }
   $("#content").hidden = false;
-
-  const cityNames = api("/api/cities")
+  // City names for the routes; the ids are shown if the list cannot be loaded.
+  cityNames = await api("/api/cities")
     .then((cities) => Object.fromEntries(cities.map((city) => [city.id, city.name])))
-    .catch(() => ({})); // The ids are shown if the list cannot be loaded.
-  let searches;
-  try {
-    searches = await api("/api/searches");
-  } catch (error) {
-    $("#loading").hidden = true;
-    // The session may have ended since the page loaded.
-    if (error.status === 401) goToLogin();
-    else showError(error.message);
-    return;
-  }
+    .catch(() => ({}));
   $("#loading").hidden = true;
-
-  if (searches.length === 0) {
-    $("#empty").hidden = false;
-    return;
-  }
-  const names = await cityNames;
-  $("#history-count").textContent = `${plural(searches.length, "search", "searches")}, newest first.`;
-  $("#history-list").replaceChildren(...searches.map((search) => item(search, names)));
-  $("#history").hidden = false;
+  $("#lists").hidden = false;
+  setupTabs();
 }
 
 main();

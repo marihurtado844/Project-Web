@@ -139,10 +139,24 @@ def test_results_page_has_a_cheapest_banner(client: TestClient) -> None:
     assert html.index('id="cheapest-banner"') < html.index('role="tablist"')
 
 
-def test_my_searches_page_has_a_history_list_and_an_empty_state(client: TestClient) -> None:
+def test_my_searches_page_has_history_and_favourites_tabs(client: TestClient) -> None:
     html = client.get("/my-searches").text
+    page = parse(client, "/my-searches")
+    script = client.get("/static/js/my-searches.js").text
 
+    tabs = [b for b in page.buttons if b.get("role") == "tab"]
+    assert [b["data-list"] for b in tabs] == ["history", "favourites"]
+    assert [b.get("tabindex") for b in tabs] == [None, "-1"]
     assert 'id="history-list"' in html
     assert 'id="empty"' in html
-    assert 'fetch' not in html  # the data comes from GET /api/searches in my-searches.js
-    assert 'api("/api/searches")' in client.get("/static/js/my-searches.js").text
+    assert '"/api/searches"' in script
+    assert '"/api/searches?saved=true"' in script
+
+
+def test_results_page_has_a_save_button(client: TestClient) -> None:
+    page = parse(client, "/results")
+    html = client.get("/results").text
+
+    save = next(b for b in page.buttons if b.get("id") == "save-button")
+    assert save["aria-pressed"] == "false"
+    assert 'id="save-message" class="save-message" aria-live="polite"' in html

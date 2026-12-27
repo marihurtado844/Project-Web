@@ -38,7 +38,11 @@
         <strong id="summary-route"></strong>
         <span id="summary-details"></span>
       </p>
-      <a id="edit-link" class="button secondary" href="/">Edit search</a>
+      <div class="summary-actions">
+        <button type="button" id="save-button" class="secondary save" aria-pressed="false">Save search</button>
+        <a id="edit-link" class="button secondary" href="/">Edit search</a>
+      </div>
+      <p id="save-message" class="save-message" aria-live="polite"></p>
     </section>
 
     <p id="demo-banner" class="demo-banner" hidden>
