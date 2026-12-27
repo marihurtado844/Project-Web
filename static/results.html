@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Results · Project-Web</title>
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/css/style.css">
+  <script type="module" src="/static/js/nav.js"></script>
+  <script type="module" src="/static/js/results.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <a class="brand" href="/">Project-Web</a>
+    <nav class="site-nav" aria-label="Account">
+      <ul id="nav-signed-out" hidden>
+        <li><a href="/login">Log in</a></li>
+        <li><a href="/register">Register</a></li>
+      </ul>
+      <div id="nav-signed-in" hidden>
+        <span class="who">Signed in as <strong id="user-email"></strong></span>
+        <ul>
+          <li><a href="/my-searches">My searches</a></li>
+          <li><button type="button" class="secondary" id="logout">Log out</button></li>
+        </ul>
+      </div>
+    </nav>
+  </header>
+
+  <main id="main" class="wide" tabindex="-1">
+    <h1>Results</h1>
+    <div id="page-alert" class="alert" aria-live="polite"></div>
+    <p id="loading" class="muted">Loading results…</p>
+
+    <section id="summary" class="summary" aria-label="Your search" hidden>
+      <p>
+        <strong id="summary-route"></strong>
+        <span id="summary-details"></span>
+      </p>
+      <div class="summary-actions">
+        <button type="button" id="save-button" class="secondary save" aria-pressed="false">Save search</button>
+        <a id="edit-link" class="button secondary" href="/">Edit search</a>
+      </div>
+      <p id="save-message" class="save-message" aria-live="polite"></p>
+    </section>
+
+    <p id="demo-banner" class="demo-banner" hidden>
+      <span class="chip demo">Demo data</span>
+      These options are invented for the demo. Prices and times are not real.
+    </p>
+
+    <section id="cheapest-banner" class="cheapest-banner" aria-label="Cheapest option" hidden></section>
+
+    <div id="results" class="results" hidden></div>
+
+    <!-- One per direction: a one-way search has one, a round trip two (Outbound, Return). -->
+    <template id="column-template">
+      <section class="direction">
+        <h2 class="direction-title"></h2>
+        <div class="tabs" role="tablist">
+          <button type="button" role="tab" data-sort="cheapest" aria-selected="true">Cheapest</button>
+          <button type="button" role="tab" data-sort="fastest" aria-selected="false" tabindex="-1">Fastest</button>
+          <button type="button" role="tab" data-sort="all" aria-selected="false" tabindex="-1">All</button>
+        </div>
+        <div class="options-panel" role="tabpanel" tabindex="0"></div>
+      </section>
+    </template>
+
+    <!-- Round trip only: stays at the bottom of the screen while scrolling. -->
+    <section id="pair-summary" class="pair-summary" aria-labelledby="pair-title" hidden>
+      <h2 id="pair-title" class="pair-title">Cheapest pair</h2>
+      <div class="pair-legs">
+        <p id="pair-outbound"></p>
+        <p id="pair-return"></p>
+      </div>
+      <div class="pair-end">
+        <p id="pair-total" class="pair-total" aria-live="polite"></p>
+        <button type="button" id="pair-clear" class="secondary" hidden>Clear choices</button>
+      </div>
+    </section>
+
+    <section id="empty" class="card empty-state" hidden>
+      <h2 id="empty-title">No options found</h2>
+      <p id="empty-text">No flights, coaches or trains were found for this trip. Try another date or route.</p>
+      <a class="button" id="empty-link" href="/">Change search</a>
+    </section>
+  </main>
+</body>
+</html>

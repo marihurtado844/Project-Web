@@ -60,14 +60,14 @@ def test_auth_pages_have_labelled_fields_a_button_and_a_live_region(
     assert any(r.get("aria-live") == "polite" for r in page.live_regions)
 
 
-@pytest.mark.parametrize("path", ["/", "/my-searches"])
+@pytest.mark.parametrize("path", ["/", "/my-searches", "/results"])
 def test_page_is_served_and_has_a_live_region(client: TestClient, path: str) -> None:
     page = parse(client, path)
 
     assert any(r.get("aria-live") == "polite" for r in page.live_regions)
 
 
-@pytest.mark.parametrize("path", ["/", "/my-searches", "/login", "/register"])
+@pytest.mark.parametrize("path", ["/", "/my-searches", "/results", "/login", "/register"])
 def test_every_page_has_the_navigation_bar(client: TestClient, path: str) -> None:
     html = client.get(path).text
 
@@ -87,7 +87,7 @@ def test_home_page_does_not_send_visitors_to_login(client: TestClient) -> None:
     "asset",
     ["/static/css/style.css", "/static/js/api.js", "/static/js/login.js",
      "/static/js/register.js", "/static/js/home.js", "/static/js/nav.js",
-     "/static/js/my-searches.js"],
+     "/static/js/my-searches.js", "/static/js/results.js", "/static/js/format.js"],
 )
 def test_static_assets_are_served(client: TestClient, asset: str) -> None:
     assert client.get(asset).status_code == 200
@@ -104,7 +104,7 @@ def test_css_has_visible_focus_styles(client: TestClient) -> None:
 def test_pages_are_not_in_the_api_docs(client: TestClient) -> None:
     paths = client.get("/openapi.json").json()["paths"]
 
-    assert not {"/", "/my-searches", "/login", "/register"} & set(paths)
+    assert not {"/", "/my-searches", "/results", "/login", "/register"} & set(paths)
 
 
 def test_search_form_has_a_label_for_every_field(client: TestClient) -> None:
@@ -146,3 +146,58 @@ def test_every_field_error_has_a_place_on_the_form(client: TestClient) -> None:
     for control in ("origin", "destination", "departure", "return", "travellers-button"):
         assert f'id="{control}-error"' in html
         assert f'aria-describedby="{control}-error"' in html
+
+
+def test_results_page_has_sort_tabs_and_an_edit_link(client: TestClient) -> None:
+    html = client.get("/results").text
+    page = parse(client, "/results")
+
+    # The tabs are in the column template, cloned once per direction by results.js.
+    assert '<template id="column-template">' in html
+    assert 'role="tablist"' in html
+    tabs = [b for b in page.buttons if b.get("role") == "tab"]
+    assert [b["data-sort"] for b in tabs] == ["cheapest", "fastest", "all"]
+    # Only the selected tab is in the tab order; arrows move between the others.
+    assert [b.get("tabindex") for b in tabs] == [None, "-1", "-1"]
+    assert 'role="tabpanel"' in html
+    assert 'id="edit-link"' in html
+
+
+def test_results_page_has_a_sticky_pair_summary(client: TestClient) -> None:
+    html = client.get("/results").text
+
+    assert 'id="pair-summary"' in html
+    # The combined total is announced when the chosen pair changes.
+    assert 'id="pair-total" class="pair-total" aria-live="polite"' in html
+    assert "position: sticky" in client.get("/static/css/style.css").text
+
+
+def test_results_page_has_a_cheapest_banner(client: TestClient) -> None:
+    html = client.get("/results").text
+
+    assert 'id="cheapest-banner"' in html
+    # Before the tabs, so it is read before the list.
+    assert html.index('id="cheapest-banner"') < html.index('role="tablist"')
+
+
+def test_my_searches_page_has_history_and_favourites_tabs(client: TestClient) -> None:
+    html = client.get("/my-searches").text
+    page = parse(client, "/my-searches")
+    script = client.get("/static/js/my-searches.js").text
+
+    tabs = [b for b in page.buttons if b.get("role") == "tab"]
+    assert [b["data-list"] for b in tabs] == ["history", "favourites"]
+    assert [b.get("tabindex") for b in tabs] == [None, "-1"]
+    assert 'id="history-list"' in html
+    assert 'id="empty"' in html
+    assert '"/api/searches"' in script
+    assert '"/api/searches?saved=true"' in script
+
+
+def test_results_page_has_a_save_button(client: TestClient) -> None:
+    page = parse(client, "/results")
+    html = client.get("/results").text
+
+    save = next(b for b in page.buttons if b.get("id") == "save-button")
+    assert save["aria-pressed"] == "false"
+    assert 'id="save-message" class="save-message" aria-live="polite"' in html

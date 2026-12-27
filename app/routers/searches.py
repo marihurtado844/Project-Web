@@ -1,7 +1,8 @@
 from collections.abc import Sequence
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, Depends, Query, status
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 from starlette.concurrency import run_in_threadpool
 
@@ -20,7 +21,7 @@ from app.schemas import (
     SearchDetailOut,
     SearchOut,
     SearchRequest,
-    SearchResultOut,
+    SearchUpdate,
     TravelOptionOut,
 )
 from app.services.search import collect_options, save_search
@@ -41,26 +42,47 @@ Providers = Annotated[Sequence[TravelProvider], Depends(get_providers)]
 @router.post(
     "",
     status_code=status.HTTP_201_CREATED,
-    response_model=SearchResultOut,
+    response_model=SearchDetailOut,
     summary="Search for trips",
     description=(
         "No account needed. When signed in, the search is linked to the account. "
-        "A round trip returns the options of both directions, tagged `outbound` or `return`."
+        "A round trip returns the options of both directions, tagged `outbound` or `return`. "
+        "The answer has the same shape as GET /api/searches/{id}."
     ),
     responses=VALIDATION_RESPONSE,
 )
 async def create_search(
     body: SearchRequest, user: OptionalUser, db: DB, providers: Providers
-) -> SearchResultOut:
+) -> SearchDetailOut:
     options = await collect_options(body, providers)
     # The session is synchronous, so the database work runs off the event loop.
     search = await run_in_threadpool(
         save_search, db, body, options, user.id if user is not None else None
     )
-    return SearchResultOut(
-        search_id=search.id,
-        options=[TravelOptionOut.model_validate(option) for option in search.options],
-    )
+    return _detail(search)
+
+
+@router.get(
+    "",
+    response_model=list[SearchOut],
+    summary="The signed-in user's searches",
+    description=(
+        "Newest first. Only the user's own searches; anonymous searches never appear. "
+        "`?saved=true` returns only the favourites."
+    ),
+    responses={**error_responses(NotLoggedInError), **VALIDATION_RESPONSE},
+)
+def list_searches(
+    user: CurrentUser,
+    db: DB,
+    saved: Annotated[bool, Query(description="Only the favourites")] = False,
+) -> list[SearchOut]:
+    query = select(Search).where(Search.user_id == user.id)
+    if saved:
+        query = query.where(Search.is_saved.is_(True))
+    # id breaks ties: SQLite keeps created_at to the second.
+    searches = db.scalars(query.order_by(Search.created_at.desc(), Search.id.desc()))
+    return [SearchOut.model_validate(search) for search in searches]
 
 
 @router.get(
@@ -72,10 +94,34 @@ async def create_search(
     responses={**error_responses(NotLoggedInError, SearchNotFoundError), **VALIDATION_RESPONSE},
 )
 def get_search(search_id: int, user: CurrentUser, db: DB) -> SearchDetailOut:
+    return _detail(_owned(db, search_id, user.id))
+
+
+@router.patch(
+    "/{search_id}",
+    response_model=SearchOut,
+    summary="Mark or unmark a search as a favourite",
+    description='Body `{"is_saved": true}`. Only for its owner; others get 404, like GET.',
+    responses={**error_responses(NotLoggedInError, SearchNotFoundError), **VALIDATION_RESPONSE},
+)
+def update_search(search_id: int, body: SearchUpdate, user: CurrentUser, db: DB) -> SearchOut:
+    search = _owned(db, search_id, user.id)
+    search.is_saved = body.is_saved
+    db.commit()
+    return SearchOut.model_validate(search)
+
+
+def _owned(db: Session, search_id: int, user_id: int) -> Search:
+    """The search if it belongs to the user. Anonymous searches have no owner, so they
+    never match; a missing id and someone else's search get the same 404."""
     search = db.get(Search, search_id)
-    # Anonymous searches have no owner, so they never match a signed-in user.
-    if search is None or search.user_id != user.id:
+    if search is None or search.user_id != user_id:
         raise SearchNotFoundError
+    return search
+
+
+def _detail(search: Search) -> SearchDetailOut:
+    """What both POST and GET return, so the results page reads them the same way."""
     return SearchDetailOut(
         search_id=search.id,
         search=SearchOut.model_validate(search),

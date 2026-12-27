@@ -9,6 +9,7 @@ from pydantic import (
     ConfigDict,
     EmailStr,
     Field,
+    StrictBool,
     ValidationInfo,
     field_validator,
     model_validator,
@@ -205,8 +206,18 @@ class SearchOut(BaseModel):
         return _as_utc(value)
 
 
+class SearchUpdate(BaseModel):
+    """Body of PATCH /api/searches/{id}. Only the favourite flag can change."""
+
+    # Unknown fields are refused rather than ignored, so a typo is not a silent no-op.
+    model_config = ConfigDict(extra="forbid")
+
+    # Strict: "yes" or 1 is a mistake, not a favourite.
+    is_saved: StrictBool
+
+
 class SearchDetailOut(SearchResultOut):
-    """The answer to GET /api/searches/{id}: what POST returns, plus the search itself,
-    so the results page reads both the same way."""
+    """The answer to POST /api/searches and GET /api/searches/{id}: the search as it was
+    entered and its options, so the results page reads both the same way."""
 
     search: SearchOut

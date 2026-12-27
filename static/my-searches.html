@@ -32,7 +32,25 @@
     <div id="page-alert" class="alert" aria-live="polite"></div>
     <div id="content" hidden>
       <h1>My searches</h1>
-      <p>Your history and favourites will appear here soon.</p>
+      <p id="loading" class="muted">Loading your searches…</p>
+
+      <div id="lists" hidden>
+        <div class="tabs" role="tablist" aria-label="My searches">
+          <button type="button" role="tab" id="tab-history" data-list="history"
+                  aria-selected="true" aria-controls="list-panel">History</button>
+          <button type="button" role="tab" id="tab-favourites" data-list="favourites"
+                  aria-selected="false" aria-controls="list-panel" tabindex="-1">Favourites</button>
+        </div>
+        <div id="list-panel" role="tabpanel" aria-labelledby="tab-history" tabindex="0">
+          <p id="list-count" class="muted"></p>
+          <ol id="history-list" class="history-list"></ol>
+          <section id="empty" class="card empty-state" hidden>
+            <h2 id="empty-title">No searches yet</h2>
+            <p id="empty-text">Searches you make while logged in appear here, newest first.</p>
+            <a class="button" href="/">Search trips</a>
+          </section>
+        </div>
+      </div>
     </div>
   </main>
 </body>

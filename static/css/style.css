@@ -48,8 +48,9 @@ body {
 .site-header {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   justify-content: space-between;
-  gap: 1rem;
+  gap: 0.5rem 1rem;
   padding: 0.75rem 1.5rem;
   background: var(--surface);
   border-bottom: 1px solid #d9dce1;
@@ -59,6 +60,7 @@ body {
   font-size: 1.125rem;
   color: var(--text);
   text-decoration: none;
+  white-space: nowrap;
 }
 .site-nav,
 .site-nav #nav-signed-in,
@@ -75,6 +77,15 @@ body {
 }
 .site-nav .who {
   color: var(--muted);
+  overflow-wrap: anywhere;
+}
+@media (max-width: 32rem) {
+  .site-header {
+    padding: 0.75rem 1rem;
+  }
+  .site-nav #nav-signed-in {
+    gap: 0.25rem 1rem;
+  }
 }
 .site-nav a {
   font-weight: 600;
@@ -421,6 +432,400 @@ input:focus-visible {
 }
 .travellers-panel #travellers-done {
   width: 100%;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.muted {
+  color: var(--muted);
+}
+
+/* ---- Results page ---- */
+.summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+  margin-bottom: 1.25rem;
+  padding: 1rem 1.25rem;
+  background: var(--surface);
+  border: 1px solid #d9dce1;
+  border-radius: var(--radius);
+}
+.summary p {
+  margin: 0;
+}
+.summary #summary-details {
+  color: var(--muted);
+}
+.summary-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.save[aria-pressed="true"] {
+  color: #ffffff;
+  background: var(--primary);
+}
+.save::before {
+  content: "☆ ";
+}
+.save[aria-pressed="true"]::before {
+  content: "★ ";
+}
+.save-message {
+  flex-basis: 100%;
+  font-size: 0.9375rem;
+}
+.save-message:empty {
+  display: none;
+}
+a.button.secondary {
+  color: var(--primary-dark);
+  background: transparent;
+}
+a.button.secondary:hover {
+  color: #ffffff;
+}
+
+.chip {
+  display: inline-block;
+  padding: 0.125rem 0.5rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  border-radius: 999px;
+}
+.chip.demo {
+  color: #7c2d12;
+  background: #ffedd5;
+  border: 1px solid #c2410c;
+}
+.demo-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 0 1.25rem;
+  color: var(--muted);
+}
+
+.tabs {
+  display: flex;
+  gap: 0.25rem;
+  margin-bottom: 1rem;
+  border-bottom: 1px solid #d9dce1;
+}
+.tabs [role="tab"] {
+  margin-bottom: -1px;
+  padding: 0.625rem 1rem;
+  color: var(--muted);
+  background: transparent;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  border-radius: var(--radius) var(--radius) 0 0;
+}
+.tabs [role="tab"]:hover {
+  color: var(--text);
+  background: #eceef2;
+}
+.tabs [role="tab"][aria-selected="true"] {
+  color: var(--primary-dark);
+  border-bottom-color: var(--primary);
+}
+.options-panel:focus-visible {
+  outline-offset: 4px;
+}
+
+.direction h2 {
+  margin: 1.5rem 0 0.75rem;
+  font-size: 1.25rem;
+}
+.direction:first-child h2 {
+  margin-top: 0;
+}
+.option-list {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.option-card {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-areas:
+    "title chip"
+    "times price"
+    "facts price"
+    "source source";
+  gap: 0.25rem 1rem;
+  padding: 1rem 1.25rem;
+  background: var(--surface);
+  border: 1px solid #d9dce1;
+  border-left: 4px solid var(--border);
+  border-radius: var(--radius);
+}
+.option-card.mode-flight {
+  border-left-color: var(--primary);
+}
+.option-card.mode-coach {
+  border-left-color: #15803d;
+}
+.option-card.mode-train {
+  border-left-color: #7e22ce;
+}
+.option-card p {
+  margin: 0;
+}
+.option-title {
+  grid-area: title;
+  margin: 0;
+  font-size: 1rem;
+}
+.option-title .carrier {
+  font-weight: 400;
+  color: var(--muted);
+}
+.option-card .chip {
+  grid-area: chip;
+  justify-self: end;
+  align-self: start;
+}
+.option-card .times {
+  grid-area: times;
+  font-size: 1.125rem;
+}
+.option-card .time {
+  font-weight: 700;
+}
+.option-card .place,
+.option-card .arrow {
+  color: var(--muted);
+}
+.option-card .next-day {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--error);
+}
+.option-card .facts {
+  grid-area: facts;
+  color: var(--muted);
+}
+.option-card .price {
+  grid-area: price;
+  align-self: center;
+  text-align: right;
+}
+.option-card .amount {
+  font-size: 1.375rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.option-card .amount.unavailable {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+.option-card .amount.unverified {
+  color: var(--muted);
+}
+.option-card .price-note {
+  max-width: 16rem;
+  margin-left: auto;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+.option-card:focus-visible {
+  outline: 3px solid var(--focus);
+}
+
+.cheapest-banner {
+  margin-bottom: 1.25rem;
+  padding: 0.75rem 1rem;
+  background: #eff6ff;
+  border-left: 4px solid var(--primary);
+  border-radius: var(--radius);
+}
+.cheapest-banner p {
+  margin: 0;
+}
+.cheapest-banner p + p {
+  margin-top: 0.25rem;
+}
+.option-card .source {
+  grid-area: source;
+  padding-top: 0.5rem;
+  font-size: 0.875rem;
+  color: var(--muted);
+  border-top: 1px solid #eceef2;
+}
+@media (max-width: 32rem) {
+  .option-card {
+    grid-template-columns: 1fr;
+    grid-template-areas: "title" "chip" "times" "facts" "price" "source";
+  }
+  .option-card .chip {
+    justify-self: start;
+  }
+  .option-card .price {
+    text-align: left;
+  }
+  .option-card .price-note {
+    margin-left: 0;
+  }
+}
+
+/* ---- Round trip: two columns and the sticky pair summary ---- */
+main.wide.extra-wide {
+  max-width: 78rem;
+}
+@media (min-width: 52rem) {
+  .results.two-columns {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.5rem;
+    align-items: start;
+  }
+  .results.two-columns .direction h2 {
+    margin-top: 0;
+  }
+}
+.option-card .choose {
+  grid-column: 1 / -1;
+  justify-self: start;
+  margin-top: 0.25rem;
+  padding: 0.375rem 1rem;
+}
+.option-card .choose[aria-pressed="true"] {
+  color: #ffffff;
+  background: var(--primary);
+}
+.option-card .choose[aria-pressed="true"]::before {
+  content: "✓ ";
+}
+.option-card.chosen {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 1px var(--primary);
+}
+
+.pair-summary {
+  position: sticky;
+  bottom: 0;
+  z-index: 4;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.5rem;
+  margin-top: 1.5rem;
+  padding: 0.875rem 1.25rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius) var(--radius) 0 0;
+  box-shadow: 0 -4px 16px rgb(0 0 0 / 10%);
+}
+.pair-summary p {
+  margin: 0;
+}
+.pair-title {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: 1rem;
+}
+.pair-legs {
+  flex: 1 1 28rem;
+  font-size: 0.9375rem;
+}
+.pair-tag,
+.pair-note {
+  color: var(--muted);
+}
+.pair-end {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+}
+.pair-amount {
+  font-size: 1.375rem;
+  font-weight: 700;
+}
+@media (max-width: 32rem) {
+  .pair-legs {
+    font-size: 0.875rem;
+  }
+}
+
+/* ---- My searches ---- */
+.history-list {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.history-item {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-areas:
+    "route when"
+    "details when"
+    "chip when";
+  gap: 0.125rem 1rem;
+  padding: 0.875rem 1.25rem;
+  color: var(--text);
+  text-decoration: none;
+  background: var(--surface);
+  border: 1px solid #d9dce1;
+  border-radius: var(--radius);
+}
+.history-item:hover {
+  border-color: var(--primary);
+}
+.history-item:hover .history-route {
+  text-decoration: underline;
+}
+.history-route {
+  grid-area: route;
+  font-weight: 700;
+  color: var(--primary-dark);
+}
+.history-details {
+  grid-area: details;
+  color: var(--muted);
+}
+.history-item .chip.saved {
+  grid-area: chip;
+  justify-self: start;
+  margin-top: 0.25rem;
+  color: var(--primary-dark);
+  background: #eff6ff;
+  border: 1px solid var(--primary);
+}
+.history-when {
+  grid-area: when;
+  align-self: center;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+@media (max-width: 32rem) {
+  .history-item {
+    grid-template-columns: 1fr;
+    grid-template-areas: "route" "details" "when" "chip";
+  }
+}
+
+.empty-state {
+  text-align: center;
+}
+.empty-state h2 {
+  margin-top: 0;
 }
 
 @media (prefers-reduced-motion: no-preference) {
