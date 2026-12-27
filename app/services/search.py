@@ -4,10 +4,12 @@ import asyncio
 from collections.abc import Sequence
 
 from sqlalchemy.orm import Session
+from starlette.concurrency import run_in_threadpool
 
 from app.models import Search, TravelOption
 from app.providers.base import Direction, ProviderOption, TravelProvider
 from app.schemas import SearchRequest
+from app.services.provider_cache import ProviderCache, cache_key
 
 
 def directions_of(search: SearchRequest) -> tuple[Direction, ...]:
@@ -16,15 +18,33 @@ def directions_of(search: SearchRequest) -> tuple[Direction, ...]:
 
 
 async def collect_options(
-    search: SearchRequest, providers: Sequence[TravelProvider]
+    search: SearchRequest,
+    providers: Sequence[TravelProvider],
+    cache: ProviderCache | None = None,
 ) -> list[ProviderOption]:
-    """Every option of every provider, outbound first, in provider order within a direction."""
-    calls = [
-        provider.search(search, direction)
-        for direction in directions_of(search)
-        for provider in providers
-    ]
-    results = await asyncio.gather(*calls)
+    """Every option of every provider, outbound first, in provider order within a direction.
+
+    With a cache, a provider is asked only for the directions it has no fresh answer for,
+    and its new answers are stored. Providers with `cacheable = False` are always asked.
+    """
+    jobs = [(direction, provider) for direction in directions_of(search) for provider in providers]
+    keys = {
+        i: cache_key(provider.name, search, direction)
+        for i, (direction, provider) in enumerate(jobs)
+        if cache is not None and getattr(provider, "cacheable", True)
+    }
+    # The session is synchronous, so the database work runs off the event loop.
+    cached = await run_in_threadpool(cache.get_many, list(keys.values())) if keys else {}
+
+    misses = [i for i in range(len(jobs)) if i not in keys or keys[i] not in cached]
+    results: list[list[ProviderOption]] = [cached.get(keys.get(i, ""), []) for i in range(len(jobs))]
+    answers = await asyncio.gather(*(jobs[i][1].search(search, jobs[i][0]) for i in misses))
+    for i, options in zip(misses, answers, strict=True):
+        results[i] = options
+
+    fresh = {keys[i]: (jobs[i][1].name, results[i]) for i in misses if i in keys}
+    if cache is not None and fresh:
+        await run_in_threadpool(cache.put_many, fresh)
     return [option for options in results for option in options]
 
 

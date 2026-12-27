@@ -19,6 +19,8 @@ class Settings(BaseSettings):
     env: Literal["development", "production"] = "development"
     # Searches each visitor (IP address) or signed-in user may run per hour.
     search_limit_per_hour: int = Field(default=20, ge=1)
+    # How long a provider's answer is reused for the same trip (flights and coaches).
+    provider_cache_ttl_minutes: int = Field(default=60, ge=1)
 
 
 class MissingSettingsError(RuntimeError):
