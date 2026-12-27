@@ -89,7 +89,11 @@ class Search(Base):
     )
 
     options: Mapped[list["TravelOption"]] = relationship(
-        back_populates="search", cascade="all, delete-orphan", passive_deletes=True
+        back_populates="search",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+        # Saved in the order they are returned: outbound first, then return.
+        order_by="TravelOption.id",
     )
 
     def __repr__(self) -> str:

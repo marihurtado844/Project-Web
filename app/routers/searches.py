@@ -5,12 +5,24 @@ from fastapi import APIRouter, Depends, status
 from sqlalchemy.orm import Session
 from starlette.concurrency import run_in_threadpool
 
-from app.auth import OptionalUser
+from app.auth import CurrentUser, OptionalUser
 from app.db import get_db
-from app.errors import VALIDATION_RESPONSE
+from app.errors import (
+    VALIDATION_RESPONSE,
+    NotLoggedInError,
+    SearchNotFoundError,
+    error_responses,
+)
 from app.providers.base import TravelProvider
 from app.providers.demo import DemoProvider
-from app.schemas import SearchRequest, SearchResultOut, TravelOptionOut
+from app.models import Search
+from app.schemas import (
+    SearchDetailOut,
+    SearchOut,
+    SearchRequest,
+    SearchResultOut,
+    TravelOptionOut,
+)
 from app.services.search import collect_options, save_search
 
 router = APIRouter(prefix="/searches", tags=["searches"])
@@ -47,5 +59,25 @@ async def create_search(
     )
     return SearchResultOut(
         search_id=search.id,
+        options=[TravelOptionOut.model_validate(option) for option in search.options],
+    )
+
+
+@router.get(
+    "/{search_id}",
+    response_model=SearchDetailOut,
+    summary="Reopen a saved search",
+    description="Only for its owner. Another user's search and anonymous searches are 404.",
+    # 422 when the id is not a number.
+    responses={**error_responses(NotLoggedInError, SearchNotFoundError), **VALIDATION_RESPONSE},
+)
+def get_search(search_id: int, user: CurrentUser, db: DB) -> SearchDetailOut:
+    search = db.get(Search, search_id)
+    # Anonymous searches have no owner, so they never match a signed-in user.
+    if search is None or search.user_id != user.id:
+        raise SearchNotFoundError
+    return SearchDetailOut(
+        search_id=search.id,
+        search=SearchOut.model_validate(search),
         options=[TravelOptionOut.model_validate(option) for option in search.options],
     )

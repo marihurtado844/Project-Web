@@ -58,6 +58,13 @@ class NotLoggedInError(AppError):
     message = "Not logged in."
 
 
+class SearchNotFoundError(AppError):
+    # Also for another user's search, so nobody can tell which ids exist.
+    status_code = status.HTTP_404_NOT_FOUND
+    code = "search_not_found"
+    message = "Search not found."
+
+
 def error_response(
     status_code: int, code: str, message: str, headers: dict[str, str] | None = None
 ) -> JSONResponse:
