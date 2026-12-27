@@ -4,7 +4,7 @@ from starlette.middleware.sessions import SessionMiddleware
 
 from app.config import Settings, get_settings
 from app.errors import register_error_handlers
-from app.routers import auth, cities, health, pages
+from app.routers import auth, cities, health, pages, searches
 from app.routers.pages import STATIC_DIR
 from app.security import SecurityHeadersMiddleware
 
@@ -30,6 +30,7 @@ def create_app(settings: Settings) -> FastAPI:
     app.include_router(health.router, prefix="/api")
     app.include_router(auth.router, prefix="/api")
     app.include_router(cities.router, prefix="/api")
+    app.include_router(searches.router, prefix="/api")
     app.include_router(pages.router)
     app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
     return app
