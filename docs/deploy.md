@@ -21,6 +21,7 @@ alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port $PORT --proxy
 
 1. `alembic upgrade head` brings the Neon schema up to date. If a migration fails, the new version does not start and Render keeps the previous one running.
 2. `uvicorn` listens on the port Render gives in `$PORT`. `--proxy-headers` makes it trust Render's `X-Forwarded-*` headers, because Render terminates HTTPS in front of the app.
+   - The search limit does not take the visitor's IP from `X-Forwarded-For`. Render only appends to that header, so a visitor could write its first entry. The app reads `CF-Connecting-IP`, which Cloudflare (in front of Render) sets itself (see decision 18).
 
 ## Set it up from scratch
 
@@ -54,6 +55,7 @@ alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port $PORT --proxy
    | `DATABASE_URL` | the Neon connection string |
    | `SESSION_SECRET` | **Generate**, or the output of `python3 -c "import secrets; print(secrets.token_urlsafe(32))"` |
    | `ENV` | `production` (the session cookie gets the `Secure` flag) |
+   | `SEARCH_LIMIT_PER_HOUR` | Optional. Searches per visitor IP or signed-in user per hour. Default `20`. |
    | `PYTHON_VERSION` | `3.13.5` |
 
    The app accepts Neon's `postgresql://` URL as is; `app/db.py` switches it to the psycopg 3 driver.

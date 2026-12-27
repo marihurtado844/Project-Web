@@ -1,7 +1,7 @@
 from functools import lru_cache
 from typing import Literal
 
-from pydantic import ValidationError
+from pydantic import Field, ValidationError
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -17,6 +17,8 @@ class Settings(BaseSettings):
     database_url: str
     session_secret: str
     env: Literal["development", "production"] = "development"
+    # Searches each visitor (IP address) or signed-in user may run per hour.
+    search_limit_per_hour: int = Field(default=20, ge=1)
 
 
 class MissingSettingsError(RuntimeError):

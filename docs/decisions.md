@@ -23,6 +23,7 @@ For the report and the defence. Back to [README](../README.md) · Design: [desig
 | 15 | The repository is public under the MIT licence. | Private repository. | Transitous requires an open-source, non-commercial project. |
 | 16 | A monthly budget counts real provider calls. When it is spent, searches return demo data labelled "Demo data". | Show an error, or cap searches per user. | The app keeps working for everyone and the reserve is left for the defence. A per-IP limit alone cannot protect a monthly total. |
 | 17 | One rate limit for everyone (per IP, or per user when signed in). | A different limit for each session type. | The monthly budget is the real protection, so a second limit adds work and little safety. |
+| 18 | The search limit counts in memory, in a one-hour sliding window. The visitor's IP comes from Cloudflare's `CF-Connecting-IP` header, or the connection's address when it is missing. | A table of hits in the database, or the first entry of `X-Forwarded-For`. | The app runs as one process, so memory is enough, and a restart only gives everyone a new hour. Render only appends to `X-Forwarded-For`, so a visitor can write its first entry and dodge the limit. Several processes would each need a shared store. |
 
 ## Open decisions
 

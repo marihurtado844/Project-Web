@@ -6,6 +6,7 @@ the same shape, so the front end only has to read error.code and error.message.
 """
 
 import logging
+import math
 from http import HTTPStatus
 from typing import Any, ClassVar
 
@@ -14,6 +15,8 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 from starlette.exceptions import HTTPException as StarletteHTTPException
+
+from app.rate_limit import wait_text
 
 logger = logging.getLogger(__name__)
 
@@ -34,9 +37,10 @@ class AppError(Exception):
     code: ClassVar[str] = "bad_request"
     message: ClassVar[str] = "Bad request."
 
-    def __init__(self, message: str | None = None) -> None:
+    def __init__(self, message: str | None = None, headers: dict[str, str] | None = None) -> None:
         if message is not None:
             self.message = message  # type: ignore[misc]
+        self.headers = headers
         super().__init__(self.message)
 
 
@@ -56,6 +60,20 @@ class NotLoggedInError(AppError):
     status_code = status.HTTP_401_UNAUTHORIZED
     code = "not_logged_in"
     message = "Not logged in."
+
+
+class TooManySearchesError(AppError):
+    status_code = status.HTTP_429_TOO_MANY_REQUESTS
+    code = "too_many_searches"
+    message = "Too many searches. Please try again later."
+
+    def __init__(self, retry_after: float) -> None:
+        seconds = max(1, math.ceil(retry_after))
+        super().__init__(
+            f"You have reached the limit of searches for this hour. "
+            f"Please try again in {wait_text(retry_after)}.",
+            headers={"Retry-After": str(seconds)},
+        )
 
 
 class SearchNotFoundError(AppError):
@@ -115,7 +133,7 @@ def _validation_message(exc: RequestValidationError) -> str:
 
 
 async def app_error_handler(_request: Request, exc: AppError) -> JSONResponse:
-    return error_response(exc.status_code, exc.code, exc.message)
+    return error_response(exc.status_code, exc.code, exc.message, exc.headers)
 
 
 async def http_exception_handler(_request: Request, exc: StarletteHTTPException) -> JSONResponse:

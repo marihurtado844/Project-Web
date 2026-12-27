@@ -57,7 +57,7 @@ See the table in README section 4. Rules that are not obvious from the columns:
 | Route | Access | Notes |
 | --- | --- | --- |
 | `GET /api/cities` | Public | Closed city list for the autocomplete. |
-| `POST /api/searches` | Public | Rate limited per IP. Returns 429 in the standard error format when the limit is reached. |
+| `POST /api/searches` | Public | Rate limited: `SEARCH_LIMIT_PER_HOUR` (default 20) per visitor IP, or per user when signed in. Past it: 429 `too_many_searches` in the standard error format, with a `Retry-After` header and a message saying how many minutes to wait. |
 | `GET /api/searches/{id}` | Owner | 404 for other users and for anonymous searches. |
 | `GET /api/searches` | Signed in | `?saved=true` returns favourites only. |
 | `PATCH /api/searches/{id}` | Owner | Body `{"is_saved": true}`. |

@@ -1,7 +1,7 @@
 from collections.abc import Sequence
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Query, status
+from fastapi import APIRouter, Depends, Query, Request, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 from starlette.concurrency import run_in_threadpool
@@ -12,11 +12,13 @@ from app.errors import (
     VALIDATION_RESPONSE,
     NotLoggedInError,
     SearchNotFoundError,
+    TooManySearchesError,
     error_responses,
 )
 from app.providers.base import TravelProvider
 from app.providers.demo import DemoProvider
 from app.models import Search
+from app.rate_limit import RateLimiter, client_ip
 from app.schemas import (
     SearchDetailOut,
     SearchOut,
@@ -39,6 +41,13 @@ def get_providers() -> Sequence[TravelProvider]:
 Providers = Annotated[Sequence[TravelProvider], Depends(get_providers)]
 
 
+def get_search_limiter(request: Request) -> RateLimiter:
+    return request.app.state.search_limiter
+
+
+Limiter = Annotated[RateLimiter, Depends(get_search_limiter)]
+
+
 @router.post(
     "",
     status_code=status.HTTP_201_CREATED,
@@ -47,13 +56,25 @@ Providers = Annotated[Sequence[TravelProvider], Depends(get_providers)]
     description=(
         "No account needed. When signed in, the search is linked to the account. "
         "A round trip returns the options of both directions, tagged `outbound` or `return`. "
-        "The answer has the same shape as GET /api/searches/{id}."
+        "The answer has the same shape as GET /api/searches/{id}. "
+        "Each visitor (IP address), or each user when signed in, may search a limited "
+        "number of times per hour; past it the answer is 429 with a `Retry-After` header."
     ),
-    responses=VALIDATION_RESPONSE,
+    responses={**error_responses(TooManySearchesError), **VALIDATION_RESPONSE},
 )
 async def create_search(
-    body: SearchRequest, user: OptionalUser, db: DB, providers: Providers
+    body: SearchRequest,
+    user: OptionalUser,
+    db: DB,
+    providers: Providers,
+    limiter: Limiter,
+    request: Request,
 ) -> SearchDetailOut:
+    # Checked here, after the body is valid, so a mistyped form does not use up a search.
+    key = f"user:{user.id}" if user is not None else f"ip:{client_ip(request)}"
+    retry_after = limiter.hit(key)
+    if retry_after is not None:
+        raise TooManySearchesError(retry_after)
     options = await collect_options(body, providers)
     # The session is synchronous, so the database work runs off the event loop.
     search = await run_in_threadpool(
