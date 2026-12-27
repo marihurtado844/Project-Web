@@ -29,6 +29,10 @@ class Settings(BaseSettings):
     serpapi_timeout_seconds: float = Field(default=15.0, gt=0)
     # Coaches from BlaBlaCar Bus's open timetable (no key, no prices). Off in tests.
     blablacar_timetable: bool = True
+    # Trains from Transitous (no key, no prices). Off in tests. Its usage policy asks for a
+    # contact in the User-Agent: an email address or a URL.
+    transitous_trains: bool = True
+    transitous_contact: str = "https://github.com/marihurtado844/Project-Web"
 
 
 class MissingSettingsError(RuntimeError):

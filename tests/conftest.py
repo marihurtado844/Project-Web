@@ -16,6 +16,8 @@ Settings.model_config["env_file"] = None
 os.environ.pop("SERPAPI_API_KEY", None)
 # Nor download BlaBlaCar Bus's timetable: tests serve a saved copy.
 os.environ["BLABLACAR_TIMETABLE"] = "false"
+# Nor ask Transitous for trains: tests answer with saved responses.
+os.environ["TRANSITOUS_TRAINS"] = "false"
 
 from fastapi import FastAPI  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
