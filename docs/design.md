@@ -22,7 +22,7 @@ Searching needs no account. Searches made without one are returned to the browse
 | My searches | Two tabs, History and Favourites. |
 | Register and login | Existing pages. |
 
-All pages are plain HTML, CSS and JavaScript served by FastAPI. Every control is a real button, link, input or label, so the app works with the keyboard.
+All pages are plain HTML, CSS and JavaScript served by FastAPI. The route map on the results page is planned as a small React component (decision 28); the other pages stay as they are. Every control is a real button, link, input or label, so the app works with the keyboard.
 
 ## Search flow
 
@@ -66,7 +66,15 @@ See the table in README section 4. Rules that are not obvious from the columns:
 
 ## Providers
 
-Every provider implements one interface: it takes a search and a direction and returns normalized options. The demo provider reads fixtures. The real providers (SerpApi, BlaBlaCar Bus, Transitous) replace it one at a time. BlaBlaCar Bus comes from its open GTFS timetable, without prices (decision 22). A cache keyed by provider, places, date, direction, travellers and currency sits in front of them so repeated searches do not use the quota. It is the `provider_cache` table (decision 19): a provider is asked only for the directions without a fresh answer, and a round trip can reuse a cached outbound.
+Every provider implements one interface: it takes a search and a direction and returns normalized options. The demo provider reads fixtures. The real providers (SerpApi, BlaBlaCar Bus, Transitous, and FlixBus in the next stage) replace it one at a time. BlaBlaCar Bus comes from its open GTFS timetable, without prices (decision 22). A cache keyed by provider, places, date, direction, travellers and currency sits in front of them so repeated searches do not use the quota. It is the `provider_cache` table (decision 19): a provider is asked only for the directions without a fresh answer, and a round trip can reuse a cached outbound.
+
+## Estimated prices (planned)
+
+Coaches and trains have no fares in any open source. A rule table gives a price range from the distance (taken from the stop coordinates of the timetable), a rate per kilometre for each mode, a factor for the days before the trip and a factor for the season. The values live in configuration, so they can be changed without touching the code. The page shows the range with an "Estimated" badge and a short note on how it is computed. The option is stored with `fare_basis = estimated`, is never compared with a quote and is left out of the cheapest flight. See decision 27.
+
+## Route map (planned)
+
+The results page shows a Leaflet map next to the list of options. Level 1 draws one line per option between the two cities, using the coordinates the city list already has, with the icon of its mode, and links the line to its card in both directions. Level 2 uses the real positions of the stops from the coach and train timetables, and the route itself where the provider returns it. Flights are a dashed line labelled "Approximate route". If the map cannot load, the list still shows everything. Level 3, itineraries with several legs, needs the backend to return ordered legs and stays as future work. See decisions 28 and 29.
 
 ## Errors
 
