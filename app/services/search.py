@@ -19,6 +19,7 @@ from app.providers.base import (
 )
 from app.providers.demo import DemoProvider
 from app.schemas import SearchRequest
+from app.services.estimates import EstimateRules, with_estimates
 from app.services.provider_budget import ProviderBudget
 from app.services.provider_cache import ProviderCache, cache_key
 
@@ -68,6 +69,7 @@ async def collect_options(
     *,
     timeout: float = DEFAULT_TIMEOUT,
     only: Collection[tuple[str, Direction]] | None = None,
+    estimates: EstimateRules | None = None,
 ) -> Collected:
     """Asks every provider for every direction at the same time, each within `timeout`.
 
@@ -80,6 +82,9 @@ async def collect_options(
     With a budget, every real call is counted before it is made. When a provider's monthly
     budget is spent, the demo provider answers for its modes instead (status `budget_spent`),
     and that answer is not cached under the real provider's key.
+
+    With `estimates`, a coach or train without a price gets a labelled price range from those
+    rules. That is done after the cache, so a stored answer never keeps an out-of-date estimate.
     """
     jobs = [
         (direction, provider)
@@ -131,8 +136,9 @@ async def collect_options(
     }
     if cache is not None and fresh:
         await run_in_threadpool(cache.put_many, fresh)
+    options = [option for options in results for option in options]
     return Collected(
-        options=[option for options in results for option in options],
+        options=with_estimates(options, search, estimates) if estimates is not None else options,
         statuses=[
             {"provider": provider.name, "direction": direction, "status": status[i]}
             | ({"until": until[i]} if i in until else {})

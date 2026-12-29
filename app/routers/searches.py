@@ -131,7 +131,12 @@ async def create_search(
     # Checked here, after the body is valid, so a mistyped form does not use up a search.
     _count_search(limiter, user, request)
     collected = await collect_options(
-        body, providers, cache, budget, timeout=request.app.state.provider_timeout
+        body,
+        providers,
+        cache,
+        budget,
+        timeout=request.app.state.provider_timeout,
+        estimates=request.app.state.estimate_rules,
     )
     # The session is synchronous, so the database work runs off the event loop.
     search = await run_in_threadpool(
@@ -179,7 +184,13 @@ async def retry_search(
         **{name: getattr(search, name) for name in SearchRequest.model_fields}
     )
     collected = await collect_options(
-        body, providers, cache, budget, timeout=request.app.state.provider_timeout, only=failed
+        body,
+        providers,
+        cache,
+        budget,
+        timeout=request.app.state.provider_timeout,
+        only=failed,
+        estimates=request.app.state.estimate_rules,
     )
     search = await run_in_threadpool(merge_retry, db, search, collected)
     return _detail(search)

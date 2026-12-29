@@ -64,7 +64,7 @@ def test_the_api_option_carries_the_site_name() -> None:
         id=1, direction="outbound", mode="train", provider="Transitous", carrier="AVE 1",
         origin_place="A", destination_place="B", depart_at="2027-01-15T08:00:00Z",
         arrive_at="2027-01-15T10:00:00Z", duration_min=120, stops=0, price_total_eur=None,
-        fare_basis="unknown", co2_kg=None, quoted_at="2026-12-29T10:00:00Z", is_demo=False,
+        fare_basis="unknown", price_low_eur=None, price_high_eur=None, co2_kg=None, quoted_at="2026-12-29T10:00:00Z", is_demo=False,
     )
     assert TravelOptionOut(**fields, booking_url="https://www.renfe.com").booking_site == "Renfe"
     assert TravelOptionOut(**fields, booking_url=None).booking_site is None

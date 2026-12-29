@@ -166,7 +166,10 @@ class TravelOptionOut(BaseModel):
     stops: int
     # A JSON number, so the page can sort by price; null when the provider gives none.
     price_total_eur: float | None
-    fare_basis: Literal["group_total", "per_person", "unknown"]
+    fare_basis: Literal["group_total", "per_person", "unknown", "estimated"]
+    # An estimate has no price_total_eur: its group price is this range, as JSON numbers.
+    price_low_eur: float | None
+    price_high_eur: float | None
     co2_kg: float | None
     booking_url: str | None
     quoted_at: datetime
