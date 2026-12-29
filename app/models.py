@@ -123,13 +123,22 @@ class TravelOption(Base):
         CheckConstraint("direction IN ('outbound', 'return')", name="ck_travel_options_direction"),
         CheckConstraint("mode IN ('flight', 'coach', 'train')", name="ck_travel_options_mode"),
         CheckConstraint(
-            "fare_basis IN ('group_total', 'per_person', 'unknown')",
+            "fare_basis IN ('group_total', 'per_person', 'unknown', 'estimated')",
             name="ck_travel_options_fare_basis",
         ),
         CheckConstraint("duration_min > 0", name="ck_travel_options_duration"),
         CheckConstraint("stops >= 0", name="ck_travel_options_stops"),
         CheckConstraint(
             "price_total_eur IS NULL OR price_total_eur >= 0", name="ck_travel_options_price"
+        ),
+        # An estimate is a range for the group and has no single price; every other option has
+        # no range.
+        CheckConstraint(
+            "(fare_basis = 'estimated' AND price_total_eur IS NULL AND price_low_eur IS NOT NULL"
+            " AND price_high_eur IS NOT NULL AND price_low_eur >= 0"
+            " AND price_high_eur >= price_low_eur)"
+            " OR (fare_basis <> 'estimated' AND price_low_eur IS NULL AND price_high_eur IS NULL)",
+            name="ck_travel_options_estimate",
         ),
         Index("ix_travel_options_search_id", "search_id"),
     )
@@ -150,8 +159,11 @@ class TravelOption(Base):
     stops: Mapped[int] = mapped_column(server_default=text("0"))
     # Empty when the provider gives no price (scheduled trains).
     price_total_eur: Mapped[Decimal | None] = mapped_column(Numeric(10, 2))
-    # What price_total_eur means: the whole group, one person, or not verified.
+    # What price_total_eur means: the whole group, one person, or not verified. "estimated" is
+    # not a quote: the group's price is the range price_low_eur to price_high_eur (decision 27).
     fare_basis: Mapped[str] = mapped_column(String(16), server_default="unknown")
+    price_low_eur: Mapped[Decimal | None] = mapped_column(Numeric(10, 2))
+    price_high_eur: Mapped[Decimal | None] = mapped_column(Numeric(10, 2))
     co2_kg: Mapped[float | None] = mapped_column(Float)
     booking_url: Mapped[str | None] = mapped_column(String(2048))
     # When the provider gave the quote, even if the answer came from the cache.

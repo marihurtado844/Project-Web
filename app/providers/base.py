@@ -5,14 +5,14 @@ from datetime import UTC, date, datetime
 from decimal import Decimal
 from typing import Annotated, Literal, Protocol
 
-from pydantic import AfterValidator, AwareDatetime, BaseModel, ConfigDict, Field
+from pydantic import AfterValidator, AwareDatetime, BaseModel, ConfigDict, Field, model_validator
 
 from app.cities import CITIES_BY_ID, City
 from app.schemas import SearchRequest
 
 Direction = Literal["outbound", "return"]
 Mode = Literal["flight", "coach", "train"]
-FareBasis = Literal["group_total", "per_person", "unknown"]
+FareBasis = Literal["group_total", "per_person", "unknown", "estimated"]
 
 # SQLite drops the timezone, so everything is converted to UTC before it can be saved.
 UtcDatetime = Annotated[AwareDatetime, AfterValidator(lambda value: value.astimezone(UTC))]
@@ -40,10 +40,24 @@ class ProviderOption(BaseModel):
     stops: Annotated[int, Field(ge=0)] = 0
     price_total_eur: Annotated[Decimal | None, Field(ge=0)] = None
     fare_basis: FareBasis = "unknown"
+    # Only for an estimate: the range of the group's price.
+    price_low_eur: Annotated[Decimal | None, Field(ge=0)] = None
+    price_high_eur: Annotated[Decimal | None, Field(ge=0)] = None
     co2_kg: float | None = None
     booking_url: str | None = None
     quoted_at: UtcDatetime
     is_demo: bool = False
+
+    @model_validator(mode="after")
+    def _estimate_has_a_range_and_no_price(self) -> "ProviderOption":
+        if self.fare_basis == "estimated":
+            if self.price_total_eur is not None or self.price_low_eur is None or self.price_high_eur is None:
+                raise ValueError("An estimate has a low and a high price and no single price.")
+            if self.price_high_eur < self.price_low_eur:
+                raise ValueError("The high price of an estimate cannot be below the low price.")
+        elif self.price_low_eur is not None or self.price_high_eur is not None:
+            raise ValueError("Only an estimate has a price range.")
+        return self
 
 
 ProviderStatus = Literal[

@@ -38,7 +38,7 @@ A round trip is two one-way searches (`outbound` and `return`). The user picks o
 ## Prices
 
 - The provider's price for the whole group is stored as returned in `price_total_eur`.
-- `fare_basis` says what the number means: `group_total`, `per_person` or `unknown`. See validation test 1.
+- `fare_basis` says what the number means: `group_total`, `per_person`, `unknown` or `estimated`. An estimate has no `price_total_eur`: it has `price_low_eur` and `price_high_eur`, and the database refuses any other combination. See validation test 1.
 - The page shows the group total as the main figure and the average per traveller as secondary text, labelled as an average, because fares differ by age.
 - Options with `unknown` basis stay visible and are left out of the comparison.
 - Train options have no price and show "Fare unavailable".
@@ -70,7 +70,7 @@ Every provider implements one interface: it takes a search and a direction and r
 
 ## Estimated prices (planned)
 
-Coaches and trains have no fares in any open source. A rule table gives a price range from the distance (taken from the stop coordinates of the timetable), a rate per kilometre for each mode, a factor for the days before the trip and a factor for the season. The values live in configuration, so they can be changed without touching the code. The page shows the range with an "Estimated" badge and a short note on how it is computed. The option is stored with `fare_basis = estimated`, is never compared with a quote and is left out of the cheapest flight. See decision 27.
+Coaches and trains have no fares in any open source. A rule table gives a price range from the distance (the straight line between the coordinates of the two cities; the stops of the timetable would be more exact but are not used yet), a rate per kilometre for each mode, a factor for the days before the trip and a factor for the season. The rates, the days-ahead tiers and the seasons are first values that live in configuration (`PRICE_ESTIMATE_RULES`, as JSON, in `app/services/estimates.py` by default), so they can be changed without touching the code. The group pays for adults and children; infants travel free. The estimate is worked out after the cache, so a stored answer never keeps an out-of-date estimate, and never for flights or demo data. The page shows the range with an "Estimated" badge and a short note on how it is computed. The option is stored with `fare_basis = estimated`, is never compared with a quote and is left out of the cheapest flight. See decision 27.
 
 ## Route map (planned)
 

@@ -291,7 +291,9 @@ def test_search_shows_trains_and_their_status(app: FastAPI, client: TestClient) 
     body = response.json()
     trains_out = [o for o in body["options"] if o["mode"] == "train"]
     assert len(trains_out) == 9 and all(o["direction"] == "outbound" for o in trains_out)
-    assert all(o["price_total_eur"] is None and o["fare_basis"] == "unknown" for o in trains_out)
+    # A timetable has no fare: each journey carries a labelled estimate (#87).
+    assert all(o["price_total_eur"] is None and o["fare_basis"] == "estimated" for o in trains_out)
+    assert all(0 < o["price_low_eur"] <= o["price_high_eur"] for o in trains_out)
     statuses = {(s["provider"], s["direction"]): s for s in body["providers"]}
     assert statuses[("Transitous", "outbound")]["status"] == "ok"
     assert statuses[("Transitous", "return")]["status"] == "not_published"

@@ -65,7 +65,8 @@ def test_migration_creates_both_tables(migrated_url: str) -> None:  # noqa: F811
     assert options == {
         "id", "search_id", "direction", "mode", "provider", "carrier", "origin_place",
         "destination_place", "depart_at", "arrive_at", "duration_min", "stops",
-        "price_total_eur", "fare_basis", "co2_kg", "booking_url", "quoted_at", "is_demo",
+        "price_total_eur", "fare_basis", "price_low_eur", "price_high_eur", "co2_kg", "booking_url",
+        "quoted_at", "is_demo",
     }
 
 
@@ -224,3 +225,62 @@ def test_downgrade_drops_search_tables_and_keeps_users(
 
     assert "users" in tables
     assert not {"searches", "travel_options"} & tables
+
+
+@pytest.mark.parametrize(
+    "overrides",
+    [
+        {"fare_basis": "estimated"},
+        {"fare_basis": "estimated", "price_low_eur": Decimal("10"), "price_high_eur": Decimal("5")},
+        {"fare_basis": "estimated", "price_low_eur": Decimal("5"), "price_high_eur": Decimal("10"),
+         "price_total_eur": Decimal("7")},
+        {"fare_basis": "per_person", "price_low_eur": Decimal("5"), "price_high_eur": Decimal("10")},
+    ],
+    ids=["no-range", "inverted-range", "range-and-price", "range-on-a-quote"],
+)
+def test_database_rejects_invalid_estimates(session: Session, overrides: dict[str, object]) -> None:
+    search = make_search()
+    make_option(search, **overrides)
+    session.add(search)
+    with pytest.raises(IntegrityError):
+        session.commit()
+
+
+def test_database_keeps_a_valid_estimate(session: Session) -> None:
+    search = make_search()
+    make_option(search, fare_basis="estimated", price_low_eur=Decimal("40"), price_high_eur=Decimal("70"))
+    session.add(search)
+    session.commit()
+
+    stored = session.scalars(select(TravelOption)).one()
+    assert (stored.price_low_eur, stored.price_high_eur, stored.price_total_eur) == (40, 70, None)
+
+
+def test_downgrade_removes_estimates_and_their_columns(
+    migrated_url: str, monkeypatch: pytest.MonkeyPatch  # noqa: F811
+) -> None:
+    engine = create_db_engine(migrated_url)
+    with engine.begin() as conn:
+        conn.execute(text(
+            "INSERT INTO searches (origin_city, destination_city, trip_type, departure_date, adults,"
+            " children, infants, is_saved, created_at, provider_status)"
+            " VALUES ('zaragoza', 'munich', 'one_way', '2027-03-10', 1, 0, 0, FALSE, '2026-12-29', '[]')"
+        ))
+        conn.execute(text(
+            "INSERT INTO travel_options (search_id, direction, mode, provider, origin_place,"
+            " destination_place, depart_at, arrive_at, duration_min, stops, fare_basis, price_low_eur,"
+            " price_high_eur, quoted_at, is_demo) VALUES (1, 'outbound', 'coach', 'x', 'a', 'b',"
+            " '2027-03-10', '2027-03-10', 60, 0, 'estimated', 10, 20, '2026-12-29', FALSE)"
+        ))
+    engine.dispose()
+
+    run_alembic(migrated_url, monkeypatch, "09ed8b045e63", up=False)
+    engine = create_db_engine(migrated_url)
+    columns = {c["name"] for c in inspect(engine).get_columns("travel_options")}
+    with engine.connect() as conn:
+        left = conn.execute(text("SELECT COUNT(*) FROM travel_options")).scalar()
+    engine.dispose()
+    run_alembic(migrated_url, monkeypatch, "head")
+
+    assert not {"price_low_eur", "price_high_eur"} & columns
+    assert left == 0

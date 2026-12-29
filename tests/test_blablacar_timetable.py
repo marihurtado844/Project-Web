@@ -342,7 +342,9 @@ def test_real_coaches_replace_the_demo_coaches(client: TestClient, coaches: Serv
 
     coach = [o for o in body["options"] if o["mode"] == "coach"]
     assert len(coach) == 1 and not coach[0]["is_demo"]
-    assert coach[0]["price_total_eur"] is None and coach[0]["fare_basis"] == "unknown"
+    # A timetable has no fare: the price is an estimate and says so (#87).
+    assert coach[0]["price_total_eur"] is None and coach[0]["fare_basis"] == "estimated"
+    assert 0 < coach[0]["price_low_eur"] <= coach[0]["price_high_eur"]
     assert {"provider": "BlaBlaCar Bus", "direction": "outbound", "status": "ok", "until": None} in body["providers"]
 
 

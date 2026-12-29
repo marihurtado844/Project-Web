@@ -4,6 +4,8 @@ from typing import Annotated, Literal
 from pydantic import Field, SecretStr, ValidationError
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+from app.services.estimates import EstimateRules
+
 
 class Settings(BaseSettings):
     """App settings, read from environment variables or a local .env file."""
@@ -34,6 +36,9 @@ class Settings(BaseSettings):
     provider_monthly_budgets: dict[str, Annotated[int, Field(ge=0)]] = Field(
         default_factory=lambda: {"Google Flights": 200}
     )
+    # Rules for the price estimates of coaches and trains (decision 27), as JSON. Any part
+    # that is left out keeps its default.
+    price_estimate_rules: EstimateRules = Field(default_factory=EstimateRules)
     blablacar_timetable: bool = True
     # Trains from Transitous (no key, no prices). Off in tests. Its usage policy asks for a
     # contact in the User-Agent: an email address or a URL.
