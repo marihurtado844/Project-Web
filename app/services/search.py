@@ -17,7 +17,9 @@ from app.providers.base import (
     ProviderTimeout,
     TravelProvider,
 )
+from app.providers.demo import DemoProvider
 from app.schemas import SearchRequest
+from app.services.provider_budget import ProviderBudget
 from app.services.provider_cache import ProviderCache, cache_key
 
 logger = logging.getLogger(__name__)
@@ -52,10 +54,17 @@ async def _ask(
         raise ProviderTimeout(provider.name, f"no answer within {timeout:g} s") from None
 
 
+def _demo_for(provider: TravelProvider) -> DemoProvider:
+    """A demo provider for the modes of a provider whose budget is spent, and no others."""
+    modes = getattr(provider, "modes", None)
+    return DemoProvider(modes=modes) if modes else DemoProvider()
+
+
 async def collect_options(
     search: SearchRequest,
     providers: Sequence[TravelProvider],
     cache: ProviderCache | None = None,
+    budget: ProviderBudget | None = None,
     *,
     timeout: float = DEFAULT_TIMEOUT,
     only: Collection[tuple[str, Direction]] | None = None,
@@ -67,6 +76,10 @@ async def collect_options(
     answers are stored. Providers with `cacheable = False` are always asked. A provider
     that fails adds no options, nothing is cached for it, and its status says why.
     `only` limits the work to some (provider name, direction) pairs, for a retry.
+
+    With a budget, every real call is counted before it is made. When a provider's monthly
+    budget is spent, the demo provider answers for its modes instead (status `budget_spent`),
+    and that answer is not cached under the real provider's key.
     """
     jobs = [
         (direction, provider)
@@ -86,6 +99,16 @@ async def collect_options(
     results: list[list[ProviderOption]] = [cached.get(keys.get(i, ""), []) for i in range(len(jobs))]
     status: list[ProviderStatus] = ["ok" if results[i] else "no_results" for i in range(len(jobs))]
     until: dict[int, str] = {}  # "not_published": the last day of the provider's timetable.
+    if budget is not None and misses:
+        allowed = await run_in_threadpool(
+            lambda: [budget.reserve(jobs[i][1].name) for i in misses]
+        )
+        spent = [i for i, ok in zip(misses, allowed, strict=True) if not ok]
+        for i in spent:
+            logger.warning("Monthly budget of %s is spent; answering with demo data", jobs[i][1].name)
+            results[i] = await _demo_for(jobs[i][1]).search(search, jobs[i][0])
+            status[i] = "budget_spent"
+        misses = [i for i in misses if i not in spent]
     answers = await asyncio.gather(
         *(_ask(jobs[i][1], search, jobs[i][0], timeout) for i in misses), return_exceptions=True
     )

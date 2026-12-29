@@ -215,3 +215,23 @@ class ProviderCacheEntry(Base):
 
     def __repr__(self) -> str:
         return f"ProviderCacheEntry({self.key!r}, expires_at={self.expires_at!r})"
+
+
+class ProviderUsage(Base):
+    """How many real calls a provider has been asked for in one month (UTC), for its budget."""
+
+    __tablename__ = "provider_usage"
+    __table_args__ = (
+        PrimaryKeyConstraint("id", name="pk_provider_usage"),
+        UniqueConstraint("provider", "month", name="uq_provider_usage_provider_month"),
+        CheckConstraint("calls >= 0", name="ck_provider_usage_calls"),
+    )
+
+    id: Mapped[int] = mapped_column()
+    provider: Mapped[str] = mapped_column(String(50))
+    # 'YYYY-MM'. A new month is a new row, so the count starts again by itself.
+    month: Mapped[str] = mapped_column(String(7))
+    calls: Mapped[int] = mapped_column(server_default=text("0"))
+
+    def __repr__(self) -> str:
+        return f"ProviderUsage({self.provider!r}, {self.month!r}, calls={self.calls!r})"
