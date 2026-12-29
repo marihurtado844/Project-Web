@@ -47,7 +47,14 @@ class ProviderOption(BaseModel):
 
 
 ProviderStatus = Literal[
-    "ok", "no_results", "no_coverage", "not_published", "timeout", "quota_exhausted", "error"
+    "ok",
+    "no_results",
+    "no_coverage",
+    "not_published",
+    "timeout",
+    "quota_exhausted",
+    "budget_spent",
+    "error",
 ]
 
 
@@ -100,6 +107,9 @@ class TravelProvider(Protocol):
     # Whether its answers are cached (services/provider_cache.py). A provider without the
     # attribute counts as True, so a real provider cannot forget it and use up the quota.
     cacheable: bool
+    # The modes it answers for. When its monthly budget is spent, the demo provider takes
+    # over exactly these modes (services/search.py). Without it, the demo answers for all.
+    modes: frozenset[Mode]
 
     async def search(self, search: SearchRequest, direction: Direction) -> list[ProviderOption]:
         """Return the options of one direction, or an empty list if there are none."""

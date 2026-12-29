@@ -1,5 +1,5 @@
 from functools import lru_cache
-from typing import Literal
+from typing import Annotated, Literal
 
 from pydantic import Field, SecretStr, ValidationError
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -28,6 +28,12 @@ class Settings(BaseSettings):
     serpapi_api_key: SecretStr | None = None
     serpapi_timeout_seconds: float = Field(default=15.0, gt=0)
     # Coaches from BlaBlaCar Bus's open timetable (no key, no prices). Off in tests.
+    # Real calls a provider may receive per month, by the provider's name (the SerpApi flights
+    # provider is "Google Flights"). SerpApi's free plan is 250 a month; 200 keeps a reserve
+    # for the defence. A provider not listed has no limit.
+    provider_monthly_budgets: dict[str, Annotated[int, Field(ge=0)]] = Field(
+        default_factory=lambda: {"Google Flights": 200}
+    )
     blablacar_timetable: bool = True
     # Trains from Transitous (no key, no prices). Off in tests. Its usage policy asks for a
     # contact in the User-Agent: an email address or a URL.

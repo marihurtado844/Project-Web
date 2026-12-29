@@ -37,6 +37,7 @@ from app.schemas import (
     SearchUpdate,
     TravelOptionOut,
 )
+from app.services.provider_budget import ProviderBudget
 from app.services.provider_cache import ProviderCache
 from app.services.recommendation import AssistantError, GroqClient, messages
 from app.services.search import RETRYABLE, collect_options, merge_retry, save_search
@@ -96,6 +97,13 @@ def get_provider_cache(request: Request, db: DB) -> ProviderCache:
 Cache = Annotated[ProviderCache, Depends(get_provider_cache)]
 
 
+def get_provider_budget(request: Request, db: DB) -> ProviderBudget:
+    return ProviderBudget(db, request.app.state.provider_budgets)
+
+
+Budget = Annotated[ProviderBudget, Depends(get_provider_budget)]
+
+
 @router.post(
     "",
     status_code=status.HTTP_201_CREATED,
@@ -117,12 +125,13 @@ async def create_search(
     providers: Providers,
     limiter: Limiter,
     cache: Cache,
+    budget: Budget,
     request: Request,
 ) -> SearchDetailOut:
     # Checked here, after the body is valid, so a mistyped form does not use up a search.
     _count_search(limiter, user, request)
     collected = await collect_options(
-        body, providers, cache, timeout=request.app.state.provider_timeout
+        body, providers, cache, budget, timeout=request.app.state.provider_timeout
     )
     # The session is synchronous, so the database work runs off the event loop.
     search = await run_in_threadpool(
@@ -153,6 +162,7 @@ async def retry_search(
     providers: Providers,
     limiter: Limiter,
     cache: Cache,
+    budget: Budget,
     request: Request,
 ) -> SearchDetailOut:
     search = await run_in_threadpool(db.get, Search, search_id)
@@ -169,7 +179,7 @@ async def retry_search(
         **{name: getattr(search, name) for name in SearchRequest.model_fields}
     )
     collected = await collect_options(
-        body, providers, cache, timeout=request.app.state.provider_timeout, only=failed
+        body, providers, cache, budget, timeout=request.app.state.provider_timeout, only=failed
     )
     search = await run_in_threadpool(merge_retry, db, search, collected)
     return _detail(search)

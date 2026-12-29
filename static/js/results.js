@@ -622,6 +622,8 @@ const STATUS_TEXT = {
   error: (p, d) => `${p} could not be reached${d}.`,
   quota_exhausted: (p, d) =>
     `${p} has used up its searches for this month${d}, so its options are missing.`,
+  budget_spent: (p, d) =>
+    `${p} has reached this site's monthly limit${d}, so demo data is shown instead.`,
   no_coverage: (p, d) => `${p} does not cover this route${d}.`,
   not_published: (p, d, until) =>
     `${p} has published its timetable only until ${until ? formatDay(until) : "a closer date"}${d}. ` +

@@ -222,13 +222,21 @@ class ProviderStatusOut(BaseModel):
     provider: str
     direction: Literal["outbound", "return"]
     status: Literal[
-        "ok", "no_results", "no_coverage", "not_published", "timeout", "quota_exhausted", "error"
+        "ok",
+        "no_results",
+        "no_coverage",
+        "not_published",
+        "timeout",
+        "quota_exhausted",
+        "budget_spent",
+        "error",
     ] = Field(
         description=(
             "`ok`: options found · `no_results`: it answered with none · `no_coverage`: it does "
             "not serve these cities · `not_published`: its timetable does not reach this date "
             "yet (see `until`) · `timeout`: no answer in time · `quota_exhausted`: its monthly "
-            "searches are spent · `error`: it failed. `timeout` and `error` can be asked again "
+            "searches are spent · `budget_spent`: the app's own monthly limit for it is reached, "
+            "so demo data answered instead · `error`: it failed. `timeout` and `error` can be asked again "
             "with POST /api/searches/{id}/retry."
         )
     )

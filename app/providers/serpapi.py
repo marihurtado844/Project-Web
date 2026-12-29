@@ -92,6 +92,7 @@ def to_options(answer: dict[str, Any], direction: Direction, provider: str) -> l
 
 class SerpApiProvider:
     name = "Google Flights"
+    modes = frozenset({"flight"})
 
     def __init__(
         self,
