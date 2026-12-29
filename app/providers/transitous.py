@@ -28,6 +28,7 @@ from app.providers.base import (
     ProviderTimeout,
     leg_of,
 )
+from app.operators import train_operator
 from app.schemas import TRIP_TIMEZONE, SearchRequest
 
 logger = logging.getLogger(__name__)
@@ -84,6 +85,12 @@ def trains(legs: list[dict[str, Any]]) -> str:
     if len(names) > MAX_NAMES:
         names = [*names[: MAX_NAMES - 1], f"+{len(names) - MAX_NAMES + 1} more"]
     return " · ".join(names)[:100]
+
+
+def _booking_url(legs: list[dict[str, Any]], country: str) -> str | None:
+    """The operator's home page for a journey: the agency of its first train."""
+    operator = train_operator(legs[0].get("agencyName"), country)
+    return operator.url if operator else None
 
 
 def journeys(data: dict[str, Any], day: date) -> list[list[dict[str, Any]]]:
@@ -161,7 +168,8 @@ class TransitousProvider:
                     stops=len(legs) - 1,  # Changes of train, as for flights.
                     price_total_eur=None,
                     fare_basis="unknown",
-                    booking_url=None,
+                    # No deep link for a timetable: the home page of the company that runs it.
+                    booking_url=_booking_url(legs, leg.origin.country),
                     # A timetable, not a quote: when it was asked.
                     quoted_at=quoted_at,
                 )

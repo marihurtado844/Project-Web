@@ -238,7 +238,8 @@ def test_results_page_has_a_save_button(client: TestClient) -> None:
 def test_results_cards_link_to_the_provider_safely(client: TestClient) -> None:
     script = client.get("/static/js/results.js").text
 
-    assert "Book on ${option.provider}" in script
+    assert "Buy at ${site}" in script
+    assert "option.booking_site" in script
     assert 'rel = "noopener noreferrer"' in script
     assert "/^https:\\/\\//.test(option.booking_url" in script
 
