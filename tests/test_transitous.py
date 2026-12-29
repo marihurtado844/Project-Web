@@ -147,7 +147,8 @@ def test_zaragoza_munich_is_covered_and_mapped_without_a_price() -> None:
     for option in options:
         assert option.mode == "train" and option.provider == "Transitous"
         assert option.price_total_eur is None and option.fare_basis == "unknown"
-        assert option.booking_url is None and not option.is_demo
+        # A timetable has no deep link: the home page of the first train's company (#89).
+        assert option.booking_url == "https://www.renfe.com" and not option.is_demo
         assert option.quoted_at == NOW
         assert "Zaragoza" in option.origin_place and "Delicias" in option.origin_place
         assert option.destination_place in {"München Hbf", "Munich"}

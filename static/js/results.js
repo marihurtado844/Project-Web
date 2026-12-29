@@ -198,11 +198,13 @@ function card(option, travellers, picker) {
   source.append(quoted);
   // Only web links: the URL comes from a provider.
   if (/^https:\/\//.test(option.booking_url ?? "")) {
-    const book = el("a", "book", `Book on ${option.provider}`);
+    // The site the link goes to (Renfe, FlixBus, Google Flights...), not the data source.
+    const site = option.booking_site || option.provider;
+    const book = el("a", "book", `Buy at ${site}`);
     book.href = option.booking_url;
     book.target = "_blank";
     book.rel = "noopener noreferrer";
-    book.setAttribute("aria-label", `Book on ${option.provider} (opens in a new tab): ${describe(option)}`);
+    book.setAttribute("aria-label", `Buy at ${site} (opens in a new tab): ${describe(option)}`);
     source.append(" · ", book);
   }
   article.append(source);

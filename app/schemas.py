@@ -11,12 +11,14 @@ from pydantic import (
     Field,
     StrictBool,
     ValidationInfo,
+    computed_field,
     field_validator,
     model_validator,
 )
 from pydantic_core import PydanticCustomError
 
 from app.cities import CITIES_BY_ID
+from app.operators import site_name
 
 Email = Annotated[EmailStr, Field(max_length=254, examples=["ana@example.com"])]
 # repr=False keeps the password out of reprs, so it cannot leak through logs or tracebacks.
@@ -174,6 +176,12 @@ class TravelOptionOut(BaseModel):
     @classmethod
     def _assume_utc(cls, value: datetime) -> datetime:
         return _as_utc(value)
+
+    @computed_field
+    @property
+    def booking_site(self) -> str | None:
+        """The name to show in "Buy at ...", from the site the booking link goes to."""
+        return site_name(self.booking_url) if self.booking_url else None
 
 
 class SearchResultOut(BaseModel):
