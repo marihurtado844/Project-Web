@@ -76,6 +76,43 @@ class TooManySearchesError(AppError):
         )
 
 
+class TooManyRecommendationsError(AppError):
+    status_code = status.HTTP_429_TOO_MANY_REQUESTS
+    code = "too_many_recommendations"
+    message = "Too many recommendations. Please try again later."
+
+    def __init__(self, retry_after: float) -> None:
+        super().__init__(
+            f"You have asked the trip assistant too often this hour. "
+            f"Please try again in {wait_text(retry_after)}.",
+            headers={"Retry-After": str(max(1, math.ceil(retry_after)))},
+        )
+
+
+class AssistantBusyError(AppError):
+    """Groq's own free limit is reached."""
+
+    status_code = status.HTTP_429_TOO_MANY_REQUESTS
+    code = "assistant_busy"
+    message = "The trip assistant has reached its free limit. Please try again in a minute."
+
+    def __init__(self, retry_after: float | None = None) -> None:
+        seconds = max(1, math.ceil(retry_after)) if retry_after else 60
+        super().__init__(headers={"Retry-After": str(seconds)})
+
+
+class AssistantUnavailableError(AppError):
+    status_code = status.HTTP_503_SERVICE_UNAVAILABLE
+    code = "assistant_unavailable"
+    message = "The trip assistant is not available right now. Please try again later."
+
+
+class NoOptionsError(AppError):
+    status_code = status.HTTP_409_CONFLICT
+    code = "no_options"
+    message = "This search has no options for the trip assistant to explain."
+
+
 class SearchNotFoundError(AppError):
     # Also for another user's search, so nobody can tell which ids exist.
     status_code = status.HTTP_404_NOT_FOUND

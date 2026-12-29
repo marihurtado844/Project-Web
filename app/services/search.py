@@ -137,6 +137,9 @@ def merge_retry(db: Session, row: Search, collected: Collected) -> Search:
         retried.get((s["provider"], s["direction"]), s) for s in row.provider_status
     ]
     row.options.extend(TravelOption(**option.model_dump()) for option in collected.options)
+    if collected.options:
+        # New options make the saved explanation out of date; the next one includes them.
+        row.recommendation = None
     db.commit()
     db.refresh(row)
     return row

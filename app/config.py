@@ -33,6 +33,13 @@ class Settings(BaseSettings):
     # contact in the User-Agent: an email address or a URL.
     transitous_trains: bool = True
     transitous_contact: str = "https://github.com/marihurtado844/Project-Web"
+    # The trip assistant (signed-in users). Without a key the button says it is unavailable.
+    groq_api_key: SecretStr | None = None
+    # A production model on Groq's free plan; the Llama 3.x models were retired in August 2026.
+    groq_model: str = "openai/gpt-oss-20b"
+    groq_timeout_seconds: float = Field(default=30.0, gt=0)
+    # Recommendations each user may ask for per hour (a saved one shown again does not count).
+    recommendation_limit_per_hour: int = Field(default=5, ge=1)
 
 
 class MissingSettingsError(RuntimeError):

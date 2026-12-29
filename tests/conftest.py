@@ -18,6 +18,8 @@ os.environ.pop("SERPAPI_API_KEY", None)
 os.environ["BLABLACAR_TIMETABLE"] = "false"
 # Nor ask Transitous for trains: tests answer with saved responses.
 os.environ["TRANSITOUS_TRAINS"] = "false"
+# Nor call Groq: tests stream saved answers.
+os.environ.pop("GROQ_API_KEY", None)
 
 from fastapi import FastAPI  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
@@ -27,7 +29,7 @@ from app.db import Base, create_db_engine, get_db  # noqa: E402
 from app.config import get_settings  # noqa: E402
 from app.main import app as default_app  # noqa: E402
 from app.rate_limit import RateLimiter  # noqa: E402
-from app.routers.searches import build_providers  # noqa: E402
+from app.routers.searches import build_assistant, build_providers  # noqa: E402
 
 
 @pytest.fixture
@@ -50,6 +52,9 @@ def app(db_session_factory: sessionmaker[Session]) -> Iterator[FastAPI]:
     default_app.state.search_limiter = RateLimiter(get_settings().search_limit_per_hour)
     # And the providers, which a test may replace with a fake.
     default_app.state.providers = build_providers(get_settings())
+    # The trip assistant (None without a key) and its own hourly limit.
+    default_app.state.assistant = build_assistant(get_settings())
+    default_app.state.recommendation_limiter = RateLimiter(get_settings().recommendation_limit_per_hour)
     yield default_app
     default_app.dependency_overrides.clear()
 

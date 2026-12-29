@@ -61,6 +61,9 @@ alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port $PORT --proxy
    | `SERPAPI_TIMEOUT_SECONDS` | Optional. Seconds to wait for SerpApi. Default `15`. |
    | `BLABLACAR_TIMETABLE` | Optional. `false` turns off the real coach timetable (the demo coaches come back). Default `true`. |
    | `TRANSITOUS_TRAINS` | Optional. `false` turns off the real train timetables from Transitous (the demo trains come back). Default `true`. |
+   | `GROQ_API_KEY` | The Groq key (<https://console.groq.com/keys>). Without it, the trip assistant says it is not available. |
+   | `GROQ_MODEL` | Optional. The Groq model. Default `openai/gpt-oss-20b`. |
+   | `RECOMMENDATION_LIMIT_PER_HOUR` | Optional. New trip assistant answers each user may ask for per hour. Default `5`. |
    | `TRANSITOUS_CONTACT` | Optional. The contact Transitous sees in the User-Agent, an email address or a URL. Default: the repository URL. |
    | `PROVIDER_TIMEOUT_SECONDS` | Optional. Seconds each provider gets for one direction before its status is `timeout`. Default `20`. |
    | `PROVIDER_CACHE_TTL_MINUTES` | Optional. Minutes a provider's answer is reused for the same trip. Default `60`. |

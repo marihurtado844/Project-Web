@@ -1,8 +1,11 @@
+import logging
 from collections.abc import Sequence
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Query, Request, status
+from fastapi.responses import StreamingResponse
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 from starlette.concurrency import run_in_threadpool
 
@@ -10,8 +13,12 @@ from app.auth import CurrentUser, OptionalUser
 from app.db import get_db
 from app.errors import (
     VALIDATION_RESPONSE,
+    AssistantBusyError,
+    AssistantUnavailableError,
+    NoOptionsError,
     NotLoggedInError,
     SearchNotFoundError,
+    TooManyRecommendationsError,
     TooManySearchesError,
     error_responses,
 )
@@ -21,7 +28,7 @@ from app.providers.demo import DemoProvider
 from app.providers.blablacar_gtfs import BlaBlaCarTimetableProvider
 from app.providers.serpapi import SerpApiProvider
 from app.providers.transitous import TransitousProvider
-from app.models import Search, User
+from app.models import Recommendation, Search, User
 from app.rate_limit import RateLimiter, client_ip
 from app.schemas import (
     SearchDetailOut,
@@ -31,6 +38,7 @@ from app.schemas import (
     TravelOptionOut,
 )
 from app.services.provider_cache import ProviderCache
+from app.services.recommendation import AssistantError, GroqClient, messages
 from app.services.search import RETRYABLE, collect_options, merge_retry, save_search
 
 router = APIRouter(prefix="/searches", tags=["searches"])
@@ -55,6 +63,16 @@ def build_providers(settings: Settings) -> tuple[TravelProvider, ...]:
         providers.append(TransitousProvider(contact=settings.transitous_contact))
         demo_modes.discard("train")
     return (*providers, DemoProvider(modes=sorted(demo_modes)))
+
+
+def build_assistant(settings: Settings) -> GroqClient | None:
+    if settings.groq_api_key is None:
+        return None
+    return GroqClient(
+        settings.groq_api_key.get_secret_value(),
+        settings.groq_model,
+        timeout=settings.groq_timeout_seconds,
+    )
 
 
 def get_providers(request: Request) -> Sequence[TravelProvider]:
@@ -157,6 +175,101 @@ async def retry_search(
     return _detail(search)
 
 
+# Ends a recommendation stream that failed half-way, followed by a message for the reader.
+# NUL never appears in the model's text, so the page can tell the two apart.
+STREAM_ERROR = "\u0000"
+STREAM_ERROR_MESSAGE = "The trip assistant stopped before finishing. Please try again."
+
+
+@router.post(
+    "/{search_id}/recommendation",
+    summary="Stream the trip assistant's explanation",
+    description=(
+        "Only for the search's owner (others get 404). Python compares the options and the "
+        "model (Groq) explains the comparison, streamed as `text/plain`. The text is saved "
+        "when it completes; asking again streams the saved text without calling the model. "
+        "If the model stops half-way, the stream ends with a NUL character followed by a "
+        "message, and nothing is saved, so the request can be sent again. Each user may "
+        "ask for a limited number of new recommendations per hour."
+    ),
+    response_class=StreamingResponse,
+    responses={
+        200: {"content": {"text/plain": {}}, "description": "The explanation, streamed."},
+        **error_responses(
+            NotLoggedInError,
+            SearchNotFoundError,
+            NoOptionsError,
+            TooManyRecommendationsError,
+            AssistantBusyError,
+            AssistantUnavailableError,
+        ),
+        **VALIDATION_RESPONSE,
+    },
+)
+async def recommend(search_id: int, user: CurrentUser, db: DB, request: Request) -> StreamingResponse:
+    search = await run_in_threadpool(_owned, db, search_id, user.id)
+    saved, has_options = await run_in_threadpool(lambda: (search.recommendation, bool(search.options)))
+    if saved is not None:
+        return _stream(_once(saved.text))
+    if not has_options:
+        raise NoOptionsError
+    assistant: GroqClient | None = request.app.state.assistant
+    if assistant is None:
+        raise AssistantUnavailableError
+    retry_after = request.app.state.recommendation_limiter.hit(f"user:{user.id}")
+    if retry_after is not None:
+        raise TooManyRecommendationsError(retry_after)
+
+    chat = await run_in_threadpool(messages, search)
+    pieces = assistant.stream(chat)
+    # Wait for the first words, so a failure before them is a plain JSON error.
+    try:
+        first = await anext(pieces)
+    except StopAsyncIteration:
+        raise AssistantUnavailableError from None
+    except AssistantError as error:
+        if error.busy:
+            raise AssistantBusyError(error.retry_after) from None
+        raise AssistantUnavailableError from None
+
+    async def body():
+        text = [first]
+        yield first
+        try:
+            async for piece in pieces:
+                text.append(piece)
+                yield piece
+        except AssistantError as error:
+            logging.getLogger(__name__).warning("Recommendation %s stopped: %s", search_id, error)
+            yield STREAM_ERROR + STREAM_ERROR_MESSAGE
+            return
+        await run_in_threadpool(_save_recommendation, db, search_id, "".join(text).strip(), assistant.model)
+
+    return _stream(body())
+
+
+async def _once(text: str):
+    yield text
+
+
+def _stream(body) -> StreamingResponse:
+    return StreamingResponse(
+        body,
+        media_type="text/plain; charset=utf-8",
+        # Proxies must pass each piece on as it comes, not wait for the end.
+        headers={"Cache-Control": "no-store", "X-Accel-Buffering": "no"},
+    )
+
+
+def _save_recommendation(db: Session, search_id: int, text: str, model: str) -> None:
+    db.add(Recommendation(search_id=search_id, text=text, model=model))
+    try:
+        db.commit()
+    except IntegrityError:
+        # Another request for the same search finished first; its text is kept.
+        db.rollback()
+
+
 def _count_search(limiter: RateLimiter, user: User | None, request: Request) -> None:
     """One more search for the hourly limit: per user when signed in, else per IP."""
     key = f"user:{user.id}" if user is not None else f"ip:{client_ip(request)}"
@@ -230,4 +343,5 @@ def _detail(search: Search) -> SearchDetailOut:
         search=SearchOut.model_validate(search),
         options=[TravelOptionOut.model_validate(option) for option in search.options],
         providers=search.provider_status or [],
+        recommendation=search.recommendation.text if search.recommendation else None,
     )
