@@ -18,6 +18,7 @@ import httpx2
 
 from app.cities import CITIES_BY_ID
 from app.models import Search, TravelOption
+from app.operators import site_name
 from app.schemas import TRIP_TIMEZONE
 
 logger = logging.getLogger(__name__)
@@ -40,6 +41,12 @@ price, a time, a carrier or a station.
 - The ids (O1, R2, ...) are only for reading the summary. Never write them: name an \
 option by its mode, carrier and departure, for example "the 10:05 Vueling flight".
 - When a price is "unknown", say that the fare is not available; do not guess it.
+- A price with "estimated_range_for_group" is not a quote: it comes from fixed rules \
+(distance, date and season). Say it is an estimate, give the range exactly as written and \
+tell the traveller to check the real fare. Never present it as the cheapest option, and \
+never add it to or compare it with a quote.
+- When an option has "where_to_buy", say it can be bought there, using that name exactly. \
+Never invent a website or a booking link.
 - If the summary says some options are demo data, say that their prices and times are \
 not real.
 - If the summary lists missing sources, mention briefly that some options may be missing.
@@ -92,6 +99,7 @@ class Priced:
 
     total: Decimal | None  # None: no price.
     per_traveller: Decimal | None  # None: no price, or the basis is not confirmed.
+    estimate: tuple[Decimal, Decimal] | None = None  # An estimated range, never a quote.
 
     @property
     def comparable(self) -> bool:
@@ -100,6 +108,8 @@ class Priced:
 
 def priced(option: TravelOption, travellers: int) -> Priced:
     """The same rule as groupPrice() in static/js/results.js."""
+    if option.fare_basis == "estimated" and option.price_low_eur is not None and option.price_high_eur is not None:
+        return Priced(None, None, (Decimal(option.price_low_eur), Decimal(option.price_high_eur)))
     price = option.price_total_eur
     if price is None:
         return Priced(None, None)
@@ -124,8 +134,14 @@ def _describe(label: str, option: TravelOption, price: Priced) -> dict[str, Any]
     depart, arrive = _local(option.depart_at), _local(option.arrive_at)
     days_later = (arrive.date() - depart.date()).days
     later = f" (+{_plural(days_later, 'day', 'days')})" if days_later > 0 else ""
-    if price.total is None:
-        price_text: Any = "unknown"
+    if price.estimate is not None:
+        low, high = price.estimate
+        price_text: Any = {
+            "estimated_range_for_group": _euros(low) if low == high else f"{_euros(low)} to {_euros(high)}",
+            "note": "an estimate from fixed rules, not a quote",
+        }
+    elif price.total is None:
+        price_text = "unknown"
     elif price.comparable:
         assert price.per_traveller is not None
         price_text = {
@@ -147,6 +163,7 @@ def _describe(label: str, option: TravelOption, price: Priced) -> dict[str, Any]
         "changes": "direct" if option.stops == 0 else _plural(option.stops, *changes_word),
         "price": price_text,
         "source": option.provider,
+        **({"where_to_buy": site} if (site := option.booking_url and site_name(option.booking_url)) else {}),
         **({"demo_data": True} if option.is_demo else {}),
     }
 
@@ -220,12 +237,17 @@ def _direction_facts(
             facts.setdefault("cheapest_by_mode", {})[mode] = _costs(
                 labels[best.id], prices[best.id], labels[cheapest.id], prices[cheapest.id]
             )
-    unpriced = [o for o in options if prices[o.id].total is None]
+    estimated = [o for o in options if prices[o.id].estimate is not None]
+    unpriced = [o for o in options if prices[o.id].total is None and prices[o.id].estimate is None]
+    if estimated:
+        facts["with_estimated_price"] = {
+            mode: sum(o.mode == mode for o in estimated) for mode in modes if any(o.mode == mode for o in estimated)
+        }
     if unpriced:
         facts["without_price"] = {
             mode: sum(o.mode == mode for o in unpriced) for mode in modes if any(o.mode == mode for o in unpriced)
         }
-    unconfirmed = len(options) - len(comparable) - len(unpriced)
+    unconfirmed = len(options) - len(comparable) - len(unpriced) - len(estimated)
     if unconfirmed:
         facts["price_basis_not_confirmed"] = unconfirmed
     return facts, labels, cheapest
