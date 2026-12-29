@@ -134,6 +134,50 @@ def test_the_model_gets_no_personal_data_or_links() -> None:
     json.loads(sent)  # Plain JSON.
 
 
+def test_estimates_are_marked_as_such_and_never_the_cheapest() -> None:
+    search = trip()
+    search.options.append(
+        TravelOption(
+            id=6, direction="outbound", mode="train", provider="Transitous", carrier="AVE",
+            origin_place="Zaragoza Delicias", destination_place="München Hbf",
+            depart_at=datetime(2027, 2, 10, 9, tzinfo=UTC), arrive_at=datetime(2027, 2, 11, 8, tzinfo=UTC),
+            duration_min=1380, stops=2, price_total_eur=None, fare_basis="estimated",
+            price_low_eur=Decimal("40"), price_high_eur=Decimal("70"),
+            booking_url="https://www.renfe.com", quoted_at=datetime(2027, 1, 10, tzinfo=UTC),
+        )
+    )
+    outbound = facts(search)["directions"][0]
+    # It is the fastest train, so it is among the chosen options.
+    train = next(o for o in outbound["chosen_options"] if o["mode"] == "train")
+
+    assert train["price"] == {
+        "estimated_range_for_group": "€40.00 to €70.00",
+        "note": "an estimate from fixed rules, not a quote",
+    }
+    assert outbound["cheapest"] == "O1"  # An estimate never counts as the cheapest option.
+    assert outbound["with_estimated_price"] == {"train": 1}
+    assert outbound["without_price"] == {"train": 1}  # The other train still has no price at all.
+    assert train["where_to_buy"] == "Renfe"
+    assert "price_basis_not_confirmed" not in outbound
+
+
+def test_options_say_where_they_can_be_bought() -> None:
+    outbound = facts(trip())["directions"][0]
+    chosen = {o["id"]: o for o in outbound["chosen_options"]}
+
+    assert chosen["O1"]["where_to_buy"] == "Google Flights"
+    assert "where_to_buy" not in chosen["O3"]  # No booking link: nothing to say.
+    sent = messages(trip())[1]["content"]
+    assert "https://" not in sent  # The site's name, never its address.
+
+
+def test_the_prompt_explains_estimates_and_where_to_buy() -> None:
+    prompt = messages(trip())[0]["content"]
+
+    assert "estimated_range_for_group" in prompt and "is not a quote" in prompt
+    assert "where_to_buy" in prompt and "Never invent a website" in prompt
+
+
 # ---- Groq stream -------------------------------------------------------------------------
 
 
