@@ -52,14 +52,21 @@ function daysLater(departAt, arriveAt) {
 //   group_total  the whole group      -> average = total / travellers
 //   per_person   one traveller        -> total = price x travellers
 //   unknown      not verified         -> shown as given, left out of comparisons
+//   estimated    a range from our rules, no quote -> labelled, left out of comparisons
 // ---------------------------------------------------------------------------
 
 function travellerCount(search) {
   return search.adults + search.children + search.infants;
 }
 
-/** {total, average, comparable} for an option, or null when it has no price. */
+/**
+ * {total, average, comparable} for an option, or null when it has no price. An estimate has
+ * a range instead: {estimate: true, low, high, comparable: false}, with no total.
+ */
 function groupPrice(option, travellers) {
+  if (option.fare_basis === "estimated") {
+    return { estimate: true, low: option.price_low_eur, high: option.price_high_eur, comparable: false };
+  }
   const price = option.price_total_eur;
   if (price === null) return null;
   if (option.fare_basis === "group_total") {
@@ -76,10 +83,18 @@ function groupPrice(option, travellers) {
 // confirmed, then options with no price. Every option stays in the list.
 // ---------------------------------------------------------------------------
 
-/** 0 = comparable, 1 = price with an unknown basis, 2 = no price. */
+/** 0 = comparable, 1 = price with an unknown basis, 2 = estimate, 3 = no price. */
 function priceRank(option) {
-  if (!option.group) return 2;
+  if (!option.group) return 3;
+  if (option.group.estimate) return 2;
   return option.group.comparable ? 0 : 1;
+}
+
+/** "€40–€70": the range of an estimate, or one amount when both ends round the same. */
+function rangeText(group) {
+  const low = euros.format(group.low);
+  const high = euros.format(group.high);
+  return low === high ? low : `${low}–${high}`;
 }
 
 const byDeparture = (a, b) => Date.parse(a.depart_at) - Date.parse(b.depart_at);
@@ -87,7 +102,7 @@ const byDeparture = (a, b) => Date.parse(a.depart_at) - Date.parse(b.depart_at);
 const SORTS = {
   cheapest: (a, b) =>
     priceRank(a) - priceRank(b) ||
-    (a.group && b.group ? a.group.total - b.group.total : 0) ||
+    (a.group?.total != null && b.group?.total != null ? a.group.total - b.group.total : 0) ||
     byDeparture(a, b),
   fastest: (a, b) => a.duration_min - b.duration_min || byDeparture(a, b),
   all: byDeparture,
@@ -110,6 +125,20 @@ function priceBlock(option, travellers) {
   const group = option.group;
   if (!group) {
     price.append(el("p", "amount unavailable", "Fare unavailable"));
+    return price;
+  }
+  if (group.estimate) {
+    price.append(el("span", "chip estimated", "Estimated"));
+    price.append(el("p", "amount estimated", rangeText(group)));
+    price.append(
+      el(
+        "p",
+        "price-note",
+        `Estimated total for ${plural(travellers, "traveller", "travellers")} from distance, ` +
+          "date and season. Not a quote, and left out of the price comparison. " +
+          "Check the real fare with the operator.",
+      ),
+    );
     return price;
   }
   if (!group.comparable) {
@@ -324,7 +353,8 @@ function createPicker(byDirection, travellers) {
     line.append(linkToCard(option));
     const group = option.group;
     let price = "Fare unavailable";
-    if (group) price = group.comparable ? euros.format(group.total) : `${euros.format(group.total)} (basis not confirmed)`;
+    if (group?.estimate) price = `${rangeText(group)} (estimated)`;
+    else if (group) price = group.comparable ? euros.format(group.total) : `${euros.format(group.total)} (basis not confirmed)`;
     line.append(el("span", "pair-price", ` · ${price}`));
     return option;
   }
@@ -346,9 +376,11 @@ function createPicker(byDirection, travellers) {
       }
     } else if (outbound && back) {
       const missing = [outbound, back].find((option) => !option.group?.comparable);
-      total.textContent = missing.group
-        ? `No combined total: the ${missing.direction} price basis is not confirmed.`
-        : `No combined total: the ${missing.direction} option has no fare.`;
+      total.textContent = missing.group?.estimate
+        ? `No combined total: the ${missing.direction} price is only an estimate.`
+        : missing.group
+          ? `No combined total: the ${missing.direction} price basis is not confirmed.`
+          : `No combined total: the ${missing.direction} option has no fare.`;
     } else {
       total.textContent = "No combined total yet.";
     }
