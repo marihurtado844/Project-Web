@@ -8,8 +8,9 @@ honestly is a range from fixed rules, always marked "estimated" and never mixed 
                   x factor for the days before the trip
                   x factor for the season
 
-The numbers below are first values, to be checked against the operators' own websites (see
-docs/validation.md), and can be replaced with the PRICE_ESTIMATE_RULES setting (JSON).
+The rates come from fares published on operators' pages (sources and limits in
+docs/design.md, "Estimated prices") and can be replaced with the PRICE_ESTIMATE_RULES setting
+(JSON). The train rate is the least supported: see the note there.
 """
 
 import math
@@ -36,7 +37,7 @@ class Season(BaseModel):
 class EstimateRules(BaseModel):
     # (low, high) euros per kilometre for one adult, on the straight line between the cities.
     rate_per_km: dict[str, tuple[float, float]] = {
-        "coach": (0.08, 0.14),
+        "coach": (0.10, 0.16),
         "train": (0.12, 0.25),
     }
     # (days before the trip at least, factor), checked from the first: later trips are cheaper.
