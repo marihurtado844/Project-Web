@@ -773,6 +773,11 @@ main.home:focus {
   background: #ffedd5;
   border: 1px solid #c2410c;
 }
+.chip.estimated {
+  color: #713f12;
+  background: #fef9c3;
+  border: 1px solid #a16207;
+}
 .demo-banner {
   display: flex;
   flex-wrap: wrap;
@@ -897,6 +902,10 @@ main.home:focus {
 .option-card .amount.unavailable {
   font-size: 1rem;
   font-weight: 600;
+  color: var(--muted);
+}
+.option-card .amount.estimated {
+  font-size: 1.25rem;
   color: var(--muted);
 }
 .option-card .amount.unverified {

@@ -244,6 +244,17 @@ def test_results_cards_link_to_the_provider_safely(client: TestClient) -> None:
     assert "/^https:\\/\\//.test(option.booking_url" in script
 
 
+def test_results_label_estimates_and_keep_them_out_of_the_comparison(client: TestClient) -> None:
+    script = client.get("/static/js/results.js").text
+    style = client.get("/static/css/style.css").text
+
+    assert 'option.fare_basis === "estimated"' in script
+    assert '"chip estimated", "Estimated"' in script
+    assert "Not a quote, and left out of the price comparison." in script
+    assert "comparable: false" in script  # an estimate is never comparable
+    assert ".chip.estimated" in style
+
+
 def test_demo_banner_says_when_only_some_options_are_demo(client: TestClient) -> None:
     assert 'id="demo-banner-text"' in client.get("/results").text
     assert "The others are real quotes." in client.get("/static/js/results.js").text
