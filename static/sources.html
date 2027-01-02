@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Data sources · Project-Web</title>
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/css/style.css">
+  <script type="module" src="/static/js/nav.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="/"><span class="brand-mark"><svg class="icon" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24"><path d="M3 17 10 7l4 6 3-4 4 8H3Z M10 7l2-3 3 4"/></svg></span>Project-Web</a>
+      <nav class="site-nav" aria-label="Account">
+        <ul id="nav-signed-out" hidden>
+          <li><a class="nav-link" href="/register">Register</a></li>
+          <li><a class="nav-button" href="/login"><svg class="icon" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z"/></svg>Log in</a></li>
+        </ul>
+        <div id="nav-signed-in" hidden>
+          <span class="who">Signed in as <strong id="user-email"></strong></span>
+          <ul>
+            <li><a class="nav-link" href="/my-searches"><svg class="icon" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24"><path d="M6 4h12v17l-6-4-6 4V4Z"/></svg>My searches</a></li>
+            <li><button type="button" class="secondary" id="logout">Log out</button></li>
+          </ul>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1" class="wide">
+    <article class="sources">
+      <h1>Data sources</h1>
+      <p class="lead">Where the information on this site comes from, and the licence of each source. The site shows it and sends you to the seller to buy; it does not sell tickets.</p>
+
+      <section aria-labelledby="flights">
+        <h2 id="flights">Flights</h2>
+        <p><strong>Google Flights</strong>, read through <a href="https://serpapi.com/" target="_blank" rel="noopener noreferrer">SerpApi</a>. Prices and times are those Google Flights shows at the moment of the search, so they can change before you buy. Each flight links to the page where it is sold.</p>
+        <p class="licence">Licence: Google's and SerpApi's terms of use apply. No data is redistributed by this project.</p>
+      </section>
+
+      <section aria-labelledby="coaches">
+        <h2 id="coaches">Coaches</h2>
+        <p><strong>FlixBus</strong> timetables, from the open data the company publishes through <a href="https://transport.data.gouv.fr/datasets/flixbus-horaires-theoriques-du-reseau-europeen" target="_blank" rel="noopener noreferrer">transport.data.gouv.fr</a>. They have no fares: the result links to FlixBus's own search for the same journey, where you see every departure and its price.</p>
+        <p><strong>BlaBlaCar Bus</strong> timetables, from the open data the company publishes through <a href="https://transport.data.gouv.fr/datasets/blablacar-bus-horaires-theoriques-du-reseau-europeen" target="_blank" rel="noopener noreferrer">transport.data.gouv.fr</a>. They cover only the next days and have no fares.</p>
+        <p class="licence">Licence of both: <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener noreferrer">Open Database Licence (ODbL)</a>. The small FlixBus file kept in this project's repository is derived from that data and stays under the same licence.</p>
+      </section>
+
+      <section aria-labelledby="trains">
+        <h2 id="trains">Trains</h2>
+        <p><strong><a href="https://transitous.org/" target="_blank" rel="noopener noreferrer">Transitous</a></strong>, a free and open journey planner. It combines the public timetables of many operators; its <a href="https://transitous.org/sources/" target="_blank" rel="noopener noreferrer">list of sources</a> names each feed and its licence. Train results have no fares: the page tells you where to buy the ticket.</p>
+        <p class="licence">Licence: that of each timetable feed, listed by Transitous.</p>
+      </section>
+
+      <section aria-labelledby="maps">
+        <h2 id="maps">Maps and places</h2>
+        <p>Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a>, used to draw the routes and to place stations.</p>
+        <p class="licence">Licence: Open Database Licence (ODbL).</p>
+      </section>
+
+      <section aria-labelledby="assistant">
+        <h2 id="assistant">Travel assistant</h2>
+        <p>The written recommendation is produced by a language model, <code>gpt-oss-20b</code>, run by <a href="https://groq.com/" target="_blank" rel="noopener noreferrer">Groq</a>. It only explains the options the site found and says where to buy; check prices and times with the seller before you pay.</p>
+      </section>
+
+      <section aria-labelledby="code">
+        <h2 id="code">This project</h2>
+        <p>The code is open source under the <a href="https://github.com/marihurtado844/Project-Web/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">MIT licence</a>.</p>
+      </section>
+    </article>
+  </main>
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <p>Project-Web compares ways to travel between Spain and Germany.</p>
+      <ul>
+        <li><a href="/sources">Data sources</a></li>
+        <li><a href="https://github.com/marihurtado844/Project-Web" target="_blank" rel="noopener noreferrer">Source code (MIT)</a></li>
+      </ul>
+    </div>
+  </footer>
+</body>
+</html>
