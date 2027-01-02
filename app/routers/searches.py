@@ -26,6 +26,7 @@ from app.config import Settings
 from app.providers.base import Mode, TravelProvider
 from app.providers.demo import DemoProvider
 from app.providers.blablacar_gtfs import BlaBlaCarTimetableProvider
+from app.providers.flixbus import FlixBusTimetableProvider, available as flixbus_available
 from app.providers.serpapi import SerpApiProvider
 from app.providers.transitous import TransitousProvider
 from app.models import Recommendation, Search, User
@@ -60,6 +61,10 @@ def build_providers(settings: Settings) -> tuple[TravelProvider, ...]:
         demo_modes.discard("flight")
     if settings.blablacar_timetable:
         providers.append(BlaBlaCarTimetableProvider())
+        demo_modes.discard("coach")
+    # FlixBus reads a small file committed to the repository; without it, it is left out.
+    if settings.flixbus_timetable and flixbus_available():
+        providers.append(FlixBusTimetableProvider())
         demo_modes.discard("coach")
     if settings.transitous_trains:
         providers.append(TransitousProvider(contact=settings.transitous_contact))

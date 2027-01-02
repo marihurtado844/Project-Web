@@ -43,6 +43,8 @@ class Settings(BaseSettings):
     # shown when this is switched on (decision 27).
     price_estimates_enabled: bool = False
     blablacar_timetable: bool = True
+    # Coaches from FlixBus's open timetable, read from data/flixbus/ (#86). Off in tests.
+    flixbus_timetable: bool = True
     # Trains from Transitous (no key, no prices). Off in tests. Its usage policy asks for a
     # contact in the User-Agent: an email address or a URL.
     transitous_trains: bool = True
