@@ -76,14 +76,14 @@ def data_dir(tmp_path: Path) -> Path:
     return tmp_path
 
 
-def test_the_builder_keeps_only_the_stops_of_supported_cities(data_dir: Path) -> None:
+def test_the_builder_keeps_the_trips_that_call_at_a_supported_city(data_dir: Path) -> None:
     stops = json.loads((data_dir / "city_stops.json").read_text())
     assert stops == {"barcelona": ["b1"], "munich": ["m1"], "zaragoza": ["z1"]}  # z2 has no trips
     with zipfile.ZipFile(data_dir / "flixbus.zip") as z:
         kept = z.read("stops.txt").decode()
         times = z.read("stop_times.txt").decode()
-    assert "p1" not in kept and "v1" not in kept  # Paris and the far village are out
-    assert "other" not in times  # a trip with one call at a supported city is out
+    assert "p1" in kept  # Paris is where a change can happen, so the trip keeps its call there
+    assert "v1" not in kept and "other" not in times  # a trip that never calls at our cities is out
     info = json.loads((data_dir / "info.json").read_text())
     assert info["trips"] == 4 and info["licence"] == "ODbL" and info["last_service_day"] == "20270331"
 
@@ -211,3 +211,46 @@ async def test_a_result_links_to_the_flixbus_search_of_its_journey(data_dir: Pat
     options = await FlixBusTimetableProvider(data_dir).search(search(adults=2), "outbound")
     assert options
     assert all("rideDate=10.03.2027" in (o.booking_url or "") and "adult=2" in (o.booking_url or "") for o in options)
+
+
+@pytest.mark.anyio
+async def test_a_change_can_happen_at_a_stop_outside_our_cities(tmp_path: Path) -> None:
+    """Zaragoza to Paris, then Paris to Munich: the change is in Paris, which is not one of ours."""
+    source = io.BytesIO(feed())
+    out = io.BytesIO()
+    with zipfile.ZipFile(source) as src, zipfile.ZipFile(out, "w") as dst:
+        for name in src.namelist():
+            text = src.read(name).decode()
+            if name == "trips.txt":
+                text += "r1,s1,toparis\nr2,s1,fromparis\n"
+            if name == "stop_times.txt":
+                text += (
+                    "toparis,09:30:00,09:30:00,z1,1\ntoparis,10:00:00,10:00:00,p1,2\n"
+                    "fromparis,10:45:00,10:45:00,p1,1\nfromparis,11:30:00,11:30:00,m1,2\n"
+                )
+            dst.writestr(name, text)
+    build(out.getvalue(), tmp_path)
+    options = await FlixBusTimetableProvider(tmp_path).search(search(), "outbound")
+    berlin = ZoneInfo("Europe/Berlin")
+    via_paris = [o for o in options if o.depart_at.astimezone(berlin).strftime("%H:%M") == "09:30"]
+    assert via_paris and via_paris[0].stops == 1
+    assert via_paris[0].arrive_at.astimezone(berlin).strftime("%H:%M") == "11:30"
+
+
+def test_the_committed_timetable_stays_small_in_memory() -> None:
+    """Render's free instance has 512 MB for the whole app: the timetable must stay well under 60 MB."""
+    import gc
+    import tracemalloc
+
+    from app.providers.blablacar_gtfs import parse_feed
+    from app.providers.flixbus import DATA_DIR
+
+    if not (DATA_DIR / "flixbus.zip").is_file():
+        pytest.skip("the timetable has not been built")
+    data = (DATA_DIR / "flixbus.zip").read_bytes()
+    tracemalloc.start()
+    table = parse_feed(data)
+    gc.collect()
+    size, _ = tracemalloc.get_traced_memory()
+    tracemalloc.stop()
+    assert table.trips and size < 60_000_000

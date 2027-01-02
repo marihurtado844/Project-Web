@@ -86,16 +86,19 @@ def build(source: Path | bytes, out_dir: Path, cities: tuple[City, ...] = CITIES
         stop_city = city_of_stops(feed, cities)
         if not stop_city:
             raise ValueError("no stop of the feed is near a supported city")
-        stop_rows = {r["stop_id"]: r for r in _rows(feed, "stops.txt") if r["stop_id"] in stop_city}
-
-        # One pass over the biggest file: keep the calls at our stops, count them per trip.
+        # Every trip that calls at one of our cities is kept with all its calls: a journey with
+        # a change can meet the second trip at any stop, not only in one of our cities.
         calls: dict[str, list[dict[str, str]]] = defaultdict(list)
         for row in _rows(feed, "stop_times.txt"):
-            if row["stop_id"] in stop_city:
-                calls[row["trip_id"]].append(row)
-        calls = {trip: rows for trip, rows in calls.items() if len(rows) >= 2}
+            calls[row["trip_id"]].append(row)
+        calls = {
+            trip: rows for trip, rows in calls.items()
+            if len(rows) >= 2 and any(r["stop_id"] in stop_city for r in rows)
+        }
         if not calls:
             raise ValueError("no trip calls at two supported cities")
+        used = {r["stop_id"] for rows in calls.values() for r in rows}
+        stop_rows = {r["stop_id"]: r for r in _rows(feed, "stops.txt") if r["stop_id"] in used}
 
         trips = {r["trip_id"]: r for r in _rows(feed, "trips.txt") if r["trip_id"] in calls}
         routes = {r["route_id"]: r for r in _rows(feed, "routes.txt")}

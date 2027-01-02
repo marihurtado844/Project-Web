@@ -1,12 +1,13 @@
 """Real coach timetables from FlixBus's open GTFS feed, without prices (#86).
 
-The full feed is about 52 MB, too much for the free instance, so the app reads a small
-file built from it (app/providers/flixbus_feed.py, scripts/build_flixbus_feed.py) that only
-holds the stops, trips and calendar between the supported cities. The file is part of the
-repository, so there is nothing to download while the app runs.
+The full feed is about 52 MB, too much for the free instance, so the app reads a smaller
+file built from it (app/providers/flixbus_feed.py, scripts/build_flixbus_feed.py) that holds
+the trips calling at a supported city, with all their calls, so a change can happen anywhere.
+It is about 1.4 MB and takes about 35 MB of memory. The file is part of the repository, so
+there is nothing to download while the app runs.
 
 Each city has one or more FlixBus stops (its main station and sometimes the airport), listed
-in city_stops.json. Journeys are direct or with one change at the same stop, as for the
+in city_stops.json. Journeys are direct or with one change at the same stop (a trip with two changes is left to FlixBus's own page), as for the
 BlaBlaCar Bus provider, and prices are unknown.
 
 Data: FlixBus, Open Database Licence (ODbL), through transport.data.gouv.fr.
