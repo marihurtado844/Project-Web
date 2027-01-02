@@ -309,3 +309,15 @@ def test_results_recommend_the_easiest_train_and_coach_first(client: TestClient)
     assert 'el("span", "chip recommended", "Recommended")' in script
     assert "Number(b.recommended) - Number(a.recommended)" in script
     assert "a.stops - b.stops || a.duration_min - b.duration_min" in script
+
+
+def test_the_stylesheet_takes_its_colours_and_shadows_from_tokens(client: TestClient) -> None:
+    css = client.get("/static/css/style.css").text
+    root_end = css.index("\n}\n", css.index(":root"))
+    rules = css[root_end:]
+
+    for token in ("--space-1", "--text-md", "--shadow-md", "--ok-ink", "--warn-ink", "--line-strong"):
+        assert token in css[:root_end]
+    # Below the tokens, the colours that several rules share are written once.
+    for raw in ("#ffffff", "#d9dce1", "#eceef2", "#eff6ff", "rgb(0 0 0 / 12%)"):
+        assert raw not in rules

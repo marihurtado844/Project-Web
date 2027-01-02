@@ -37,6 +37,35 @@
   --focus: var(--ink);
   --radius: 12px;
   --radius-sm: 8px;
+
+  /* Shared scales: every page takes its spacing, type sizes, shadows and state colours from
+     here (docs/style.md). Text pairs are checked for 4.5:1 contrast. */
+  --line-strong: #d9dce1;
+  --line-soft: #eceef2;
+  --on-dark: #ffffff;
+  --info-bg: #eff6ff;
+  --ok-ink: #14532d;
+  --ok-bg: #dcfce7;
+  --ok-line: #166534;
+  --warn-ink: #713f12;
+  --warn-bg: #fef9c3;
+  --warn-line: #a16207;
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --text-xs: 0.8125rem;
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.75rem;
+  --text-2xl: 2.25rem;
+  --shadow-md: 0 6px 16px rgb(0 0 0 / 12%);
+  --shadow-lg: 0 18px 40px rgb(3 14 30 / 35%);
+  --shadow-up: 0 -4px 16px rgb(0 0 0 / 10%);
   font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   line-height: 1.5;
   color: var(--text);
@@ -187,7 +216,7 @@ main.wide {
 
 .card {
   background: var(--surface);
-  border: 1px solid #d9dce1;
+  border: 1px solid var(--line-strong);
   border-radius: var(--radius);
   padding: 2rem;
 }
@@ -339,7 +368,7 @@ main.home:focus {
 }
 .hero {
   position: relative;
-  color: #ffffff;
+  color: var(--on-dark);
   background: var(--ink);
 }
 .hero-inner {
@@ -395,7 +424,7 @@ main.home:focus {
   color: var(--ink);
   background: var(--surface);
   border-radius: var(--radius);
-  box-shadow: 0 18px 40px rgb(3 14 30 / 35%);
+  box-shadow: var(--shadow-lg);
 }
 .search-form .alert {
   margin: 0.5rem 0.5rem 0.75rem;
@@ -430,7 +459,7 @@ main.home:focus {
   cursor: pointer;
 }
 .toggle input:checked + label {
-  color: #ffffff;
+  color: var(--on-dark);
   background: var(--ink);
 }
 .toggle input:focus-visible + label {
@@ -602,7 +631,7 @@ main.home:focus {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  box-shadow: 0 6px 16px rgb(0 0 0 / 12%);
+  box-shadow: var(--shadow-md);
 }
 .combo-list [role="option"] {
   padding: 0.5rem 0.75rem;
@@ -610,12 +639,12 @@ main.home:focus {
 }
 .combo-list [role="option"]:hover,
 .combo-list [role="option"][aria-selected="true"] {
-  color: #ffffff;
+  color: var(--on-dark);
   background: var(--primary);
 }
 .combo-list [role="option"][aria-selected="true"] .hint,
 .combo-list [role="option"]:hover .hint {
-  color: #ffffff;
+  color: var(--on-dark);
 }
 .combo-list .combo-empty {
   padding: 0.5rem 0.75rem;
@@ -657,7 +686,7 @@ main.home:focus {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  box-shadow: 0 6px 16px rgb(0 0 0 / 12%);
+  box-shadow: var(--shadow-md);
 }
 .stepper {
   display: grid;
@@ -687,7 +716,7 @@ main.home:focus {
   border-radius: 50%;
 }
 .stepper .step:hover {
-  color: #ffffff;
+  color: var(--on-dark);
   background: var(--primary);
 }
 .stepper .step[aria-disabled="true"] {
@@ -729,7 +758,7 @@ main.home:focus {
   margin-bottom: 1.25rem;
   padding: 1rem 1.25rem;
   background: var(--surface);
-  border: 1px solid #d9dce1;
+  border: 1px solid var(--line-strong);
   border-radius: var(--radius);
 }
 .summary p {
@@ -744,7 +773,7 @@ main.home:focus {
   gap: 0.5rem;
 }
 .save[aria-pressed="true"] {
-  color: #ffffff;
+  color: var(--on-dark);
   background: var(--primary);
 }
 .save::before {
@@ -774,14 +803,14 @@ main.home:focus {
   border: 1px solid #c2410c;
 }
 .chip.recommended {
-  color: #14532d;
-  background: #dcfce7;
-  border: 1px solid #166534;
+  color: var(--ok-ink);
+  background: var(--ok-bg);
+  border: 1px solid var(--ok-line);
 }
 .chip.estimated {
-  color: #713f12;
-  background: #fef9c3;
-  border: 1px solid #a16207;
+  color: var(--warn-ink);
+  background: var(--warn-bg);
+  border: 1px solid var(--warn-line);
 }
 .demo-banner {
   display: flex;
@@ -796,7 +825,7 @@ main.home:focus {
   display: flex;
   gap: 0.25rem;
   margin-bottom: 1rem;
-  border-bottom: 1px solid #d9dce1;
+  border-bottom: 1px solid var(--line-strong);
 }
 .tabs [role="tab"] {
   margin-bottom: -1px;
@@ -809,7 +838,7 @@ main.home:focus {
 }
 .tabs [role="tab"]:hover {
   color: var(--text);
-  background: #eceef2;
+  background: var(--line-soft);
 }
 .tabs [role="tab"][aria-selected="true"] {
   color: var(--primary-dark);
@@ -844,7 +873,7 @@ main.home:focus {
   gap: 0.25rem 1rem;
   padding: 1rem 1.25rem;
   background: var(--surface);
-  border: 1px solid #d9dce1;
+  border: 1px solid var(--line-strong);
   border-left: 4px solid var(--border);
   border-radius: var(--radius);
 }
@@ -959,7 +988,7 @@ main.home:focus {
   margin-bottom: 1.25rem;
   padding: 1rem 1.25rem;
   background: var(--surface);
-  border: 1px solid #d9dce1;
+  border: 1px solid var(--line-strong);
   border-left: 4px solid var(--primary);
   border-radius: var(--radius);
 }
@@ -997,7 +1026,7 @@ main.home:focus {
 .cheapest-banner {
   margin-bottom: 1.25rem;
   padding: 0.75rem 1rem;
-  background: #eff6ff;
+  background: var(--info-bg);
   border-left: 4px solid var(--primary);
   border-radius: var(--radius);
 }
@@ -1017,7 +1046,7 @@ main.home:focus {
   padding-top: 0.5rem;
   font-size: 0.875rem;
   color: var(--muted);
-  border-top: 1px solid #eceef2;
+  border-top: 1px solid var(--line-soft);
 }
 @media (max-width: 32rem) {
   .option-card {
@@ -1057,7 +1086,7 @@ main.wide.extra-wide {
   padding: 0.375rem 1rem;
 }
 .option-card .choose[aria-pressed="true"] {
-  color: #ffffff;
+  color: var(--on-dark);
   background: var(--primary);
 }
 .option-card .choose[aria-pressed="true"]::before {
@@ -1081,7 +1110,7 @@ main.wide.extra-wide {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius) var(--radius) 0 0;
-  box-shadow: 0 -4px 16px rgb(0 0 0 / 10%);
+  box-shadow: var(--shadow-up);
 }
 .pair-summary p {
   margin: 0;
@@ -1135,7 +1164,7 @@ main.wide.extra-wide {
   color: var(--text);
   text-decoration: none;
   background: var(--surface);
-  border: 1px solid #d9dce1;
+  border: 1px solid var(--line-strong);
   border-radius: var(--radius);
 }
 .history-item:hover {
@@ -1158,7 +1187,7 @@ main.wide.extra-wide {
   justify-self: start;
   margin-top: 0.25rem;
   color: var(--primary-dark);
-  background: #eff6ff;
+  background: var(--info-bg);
   border: 1px solid var(--primary);
 }
 .history-when {
