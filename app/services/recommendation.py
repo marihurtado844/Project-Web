@@ -19,6 +19,7 @@ import httpx2
 from app.cities import CITIES_BY_ID
 from app.models import Search, TravelOption
 from app.operators import site_name
+from app.services.journeys import recommended_ids
 from app.schemas import TRIP_TIMEZONE
 
 logger = logging.getLogger(__name__)
@@ -33,14 +34,18 @@ You receive a JSON summary of one search. Every comparison is already computed i
 Write a short recommendation in English for the travellers:
 - At most 150 words, plain text, no Markdown, no headings, no tables. Short paragraphs or \
 a few lines starting with "- " are fine.
-- Start with the option you would suggest and why, then mention one or two alternatives \
-(for example the fastest, or a train or coach without a known price).
+- Start with the option you would suggest and why, then mention one or two alternatives.
+- Flights are compared on price. For trains and coaches the site has no fares, so guide \
+the traveller to the option marked "recommended_journey": say how the journey goes \
+(direct or the number of changes, and the duration) and where to buy it. Do not call a \
+train or coach cheap or expensive, and tell the traveller to check its price at the seller.
 - Use only the prices, times, durations and differences written in the summary, exactly \
 as written. Never calculate, estimate or round a figure, and never invent an option, a \
 price, a time, a carrier or a station.
 - The ids (O1, R2, ...) are only for reading the summary. Never write them: name an \
 option by its mode, carrier and departure, for example "the 10:05 Vueling flight".
-- When a price is "unknown", say that the fare is not available; do not guess it.
+- When a price is "unknown", say that the fare is not available and is checked at the \
+seller; do not guess it.
 - A price with "estimated_range_for_group" is not a quote: it comes from fixed rules \
 (distance, date and season). Say it is an estimate, give the range exactly as written and \
 tell the traveller to check the real fare. Never present it as the cheapest option, and \
@@ -130,7 +135,7 @@ def _travellers(search: Search) -> str:
     return ", ".join(parts)
 
 
-def _describe(label: str, option: TravelOption, price: Priced) -> dict[str, Any]:
+def _describe(label: str, option: TravelOption, price: Priced, recommended: bool = False) -> dict[str, Any]:
     depart, arrive = _local(option.depart_at), _local(option.arrive_at)
     days_later = (arrive.date() - depart.date()).days
     later = f" (+{_plural(days_later, 'day', 'days')})" if days_later > 0 else ""
@@ -163,6 +168,7 @@ def _describe(label: str, option: TravelOption, price: Priced) -> dict[str, Any]
         "changes": "direct" if option.stops == 0 else _plural(option.stops, *changes_word),
         "price": price_text,
         "source": option.provider,
+        **({"recommended_journey": True} if recommended else {}),
         **({"where_to_buy": site} if (site := option.booking_url and site_name(option.booking_url)) else {}),
         **({"demo_data": True} if option.is_demo else {}),
     }
@@ -203,6 +209,11 @@ def _direction_facts(
     fastest = fastest_of(options)
     pick(cheapest)
     pick(fastest)
+    # The train and coach recommended on the site (fewest changes, then duration).
+    recommended = recommended_ids(options)
+    for option in options:
+        if option.id in recommended:
+            pick(option)
     modes = sorted({o.mode for o in options}, key=["flight", "train", "coach"].index)
     for mode in modes:
         of_mode = [o for o in options if o.mode == mode]
@@ -214,7 +225,9 @@ def _direction_facts(
         "direction": name,
         "number_of_options": len(options),
         "options_by_mode": {mode: sum(o.mode == mode for o in options) for mode in modes},
-        "chosen_options": [_describe(labels[o.id], o, prices[o.id]) for o in chosen],
+        "chosen_options": [
+            _describe(labels[o.id], o, prices[o.id], recommended=o.id in recommended) for o in chosen
+        ],
     }
     if cheapest is not None:
         facts["cheapest"] = labels[cheapest.id]
