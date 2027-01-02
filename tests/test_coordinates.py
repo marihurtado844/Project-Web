@@ -5,6 +5,7 @@ import copy
 import io
 import zipfile
 from collections.abc import Iterator
+from types import SimpleNamespace
 from datetime import UTC, date, datetime
 from pathlib import Path
 
@@ -288,3 +289,46 @@ def test_demo_options_have_the_fields_as_null(client: TestClient) -> None:
 
     assert body["options"]
     assert all(o[name] is None for o in body["options"] for name in COORDINATE_FIELDS)
+
+
+# ---- Flights (airports) --------------------------------------------------------------
+
+
+def test_every_airport_of_a_city_has_coordinates_near_it() -> None:
+    from app.airports import AIRPORT_COORDINATES
+    from app.cities import CITIES
+    from app.services.estimates import distance_km
+
+    for city in CITIES:
+        for code in city.airports:
+            assert code in AIRPORT_COORDINATES, code
+            latitude, longitude = AIRPORT_COORDINATES[code]
+            # Zaragoza's alternatives, Barcelona and Madrid, are the farthest, about 270 km away.
+            airport = SimpleNamespace(latitude=latitude, longitude=longitude)
+            assert distance_km(city, airport) < 300, (city.id, code)  # type: ignore[arg-type]
+
+
+def test_the_airport_table_has_only_the_cities_airports() -> None:
+    from app.airports import AIRPORT_COORDINATES
+    from app.cities import CITIES
+
+    assert set(AIRPORT_COORDINATES) == {code for city in CITIES for code in city.airports}
+
+
+def test_a_flight_carries_the_coordinates_of_its_airports() -> None:
+    from app.airports import AIRPORT_COORDINATES
+    from tests.test_serpapi_provider import FakeSerpApi
+    from tests.test_serpapi_provider import run as serpapi_run
+
+    flights = serpapi_run(FakeSerpApi().provider())
+
+    assert flights
+    for flight in flights:
+        assert (flight.origin_latitude, flight.origin_longitude) == AIRPORT_COORDINATES[flight.origin_place]
+        assert (flight.destination_latitude, flight.destination_longitude) == AIRPORT_COORDINATES[flight.destination_place]
+
+
+def test_an_airport_missing_from_the_table_leaves_that_end_without_coordinates() -> None:
+    from app.providers.serpapi import _airport_coordinates
+
+    assert _airport_coordinates("XXX", "MUC") == {"destination_latitude": 48.353802, "destination_longitude": 11.7861}
