@@ -1,0 +1,65 @@
+{
+ "alicante": [
+  "687eb82b-bc6a-45c5-93cc-3c186b7ecc06"
+ ],
+ "barcelona": [
+  "8745cbff-6579-4409-ab00-f4d1779bfced",
+  "dcc34bb9-9603-11e6-9066-549f350fcb0c",
+  "eb5dfc25-d6c6-4feb-b562-ce82c9972cd6"
+ ],
+ "berlin": [
+  "394a5408-d778-4959-a63e-973253443ed2",
+  "5ae86c41-b203-42cd-9be6-34cf93120e3e",
+  "88d83aa4-8f95-41f1-a3b6-d4d6152fca40",
+  "895f31c8-7f88-4d8f-a070-4b4a6320160a",
+  "dcbaaee6-9603-11e6-9066-549f350fcb0c",
+  "dcbb994f-9603-11e6-9066-549f350fcb0c",
+  "dcbbf964-9603-11e6-9066-549f350fcb0c",
+  "dcbc32c3-9603-11e6-9066-549f350fcb0c",
+  "dcbf8654-9603-11e6-9066-549f350fcb0c",
+  "dcbfd6bc-9603-11e6-9066-549f350fcb0c"
+ ],
+ "bilbao": [
+  "1d9e20c2-5fa6-416f-9498-8e58b1689335",
+  "3314645f-7903-4bc9-b9ef-74ff161feca2"
+ ],
+ "cologne": [
+  "5e24b585-a2eb-42ea-acf5-b1063555f002",
+  "dcbac956-9603-11e6-9066-549f350fcb0c"
+ ],
+ "frankfurt": [
+  "cd27dc81-a5a0-42f2-8662-650411b4a7e7",
+  "dcbabe0c-9603-11e6-9066-549f350fcb0c",
+  "dcbadca1-9603-11e6-9066-549f350fcb0c"
+ ],
+ "hamburg": [
+  "38c4c04e-e957-4115-ac23-6fa87012bde4",
+  "417d153e-5a68-40fb-a184-80fe9de202a5",
+  "8ea7b1cd-1e0b-4518-8bb2-b23fe20c2c4c",
+  "dcbada9a-9603-11e6-9066-549f350fcb0c"
+ ],
+ "madrid": [
+  "765c44fe-f070-4e9c-8238-71c078e8734f"
+ ],
+ "munich": [
+  "209d10df-3a5a-4355-a514-3fa1827ff9ff",
+  "dcbabbfa-9603-11e6-9066-549f350fcb0c",
+  "dcc0b7f3-9603-11e6-9066-549f350fcb0c"
+ ],
+ "stuttgart": [
+  "1a47f028-12e7-4183-bbdb-1025a35d777e",
+  "956cf07a-12ea-413e-aff7-afd484a2a9a0",
+  "be0c5e49-e52c-4c9a-90ac-a291214f2428",
+  "d4a1c4b7-3519-4f14-8da9-04d34c971fbd",
+  "dcbac388-9603-11e6-9066-549f350fcb0c",
+  "dcbf78bb-9603-11e6-9066-549f350fcb0c",
+  "dcc2e318-9603-11e6-9066-549f350fcb0c",
+  "f6d07c4e-fa7e-4ab6-86bc-71b34ffb8cca"
+ ],
+ "valencia": [
+  "65bc658e-3c84-4f8a-8879-fc56c2e567c5"
+ ],
+ "zaragoza": [
+  "07597a10-0f4c-49d5-84c8-abf615bd5956"
+ ]
+}

@@ -32,10 +32,10 @@ FEED_URL = "https://transport.data.gouv.fr/resources/11681/download"
 # A stop counts as part of a city when it is this close to the city's centre. It keeps the
 # main station and a coach stop at the airport, and leaves out the villages around.
 RADIUS_KM = 12.0
-# Every supported city is in Spain or Germany, which share the same time, so the times of
-# the trips we keep are all in one time zone. Anything else stops the build.
-CENTRAL_EUROPE = {"Europe/Berlin", "Europe/Madrid", "Europe/Paris", "Europe/Brussels", "Europe/Amsterdam", "Europe/Vienna", "Europe/Zurich", "Europe/Rome", "Europe/Prague", "Europe/Warsaw", "CET", "CEST"}
-OUTPUT_TIMEZONE = "Europe/Berlin"
+# The real feed declares UTC: its times are UTC instants, and the timetable reader adds them to
+# midnight of that zone, so UTC is kept as it is. A local zone is accepted only when it is
+# central European (Spain and Germany share the same time). Anything else stops the build.
+ACCEPTED_ZONES = {"UTC", "Europe/Berlin", "Europe/Madrid", "Europe/Paris", "Europe/Brussels", "Europe/Amsterdam", "Europe/Vienna", "Europe/Zurich", "Europe/Rome", "Europe/Prague", "Europe/Warsaw", "CET", "CEST"}
 BOOKING_URL = "https://www.flixbus.com"
 ZIP_NAME = "flixbus.zip"
 STOPS_NAME = "city_stops.json"
@@ -105,8 +105,11 @@ def build(source: Path | bytes, out_dir: Path, cities: tuple[City, ...] = CITIES
             agency = agencies.get(routes.get(trip.get("route_id", ""), {}).get("agency_id", ""))
             agency = agency or next(iter(agencies.values()), {})
             zones.add(agency.get("agency_timezone", ""))
-        if not zones <= CENTRAL_EUROPE:
-            raise ValueError(f"the trips use time zones that are not central European: {sorted(zones)}")
+        if not zones <= ACCEPTED_ZONES:
+            raise ValueError(f"the trips use time zones that are neither UTC nor central European: {sorted(zones)}")
+        if len(zones) != 1:
+            raise ValueError(f"the trips mix time zones, so their times cannot be read together: {sorted(zones)}")
+        (timezone,) = zones
 
         services = {t["service_id"] for t in trips.values()}
         calendar = [r for r in _rows(feed, "calendar.txt") if r["service_id"] in services]
@@ -117,7 +120,7 @@ def build(source: Path | bytes, out_dir: Path, cities: tuple[City, ...] = CITIES
     cal_columns = ["service_id", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday", "start_date", "end_date"]
     files = {
         "agency.txt": _csv(
-            [{"agency_id": "flixbus", "agency_name": "FlixBus", "agency_url": BOOKING_URL, "agency_timezone": OUTPUT_TIMEZONE}],
+            [{"agency_id": "flixbus", "agency_name": "FlixBus", "agency_url": BOOKING_URL, "agency_timezone": timezone}],
             ["agency_id", "agency_name", "agency_url", "agency_timezone"],
         ),
         "stops.txt": _csv(list(stop_rows.values()), stop_columns),
