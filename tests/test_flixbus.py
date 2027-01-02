@@ -125,7 +125,7 @@ async def test_direct_and_one_change_journeys(data_dir: Path) -> None:
     assert direct.provider == "FlixBus" and direct.mode == "coach" and direct.carrier == "FlixBus"
     assert direct.price_total_eur is None and direct.fare_basis == "unknown"
     assert direct.origin_place == "Zaragoza Delicias" and direct.destination_place == "Munich ZOB"
-    assert direct.duration_min == 750 and direct.booking_url == "https://www.flixbus.com"
+    assert direct.duration_min == 750 and direct.booking_url.startswith("https://shop.flixbus.es/search?departureCity=")
     assert changing.duration_min == 899 and changing.origin_place == "Zaragoza Delicias"
     assert all(o.depart_at.tzinfo is not None for o in options)
 
@@ -185,3 +185,29 @@ async def test_a_utc_timetable_is_searched_by_local_day(tmp_path: Path) -> None:
     assert direct
     local = direct[0].depart_at.astimezone(ZoneInfo("Europe/Madrid"))
     assert (local.day, local.hour, local.minute) == (10, 0, 30)
+
+
+def test_every_supported_city_has_a_flixbus_identifier() -> None:
+    from app.cities import CITIES
+    from app.providers.flixbus_links import FLIXBUS_CITY_IDS
+
+    assert {c.id for c in CITIES} == set(FLIXBUS_CITY_IDS)
+
+
+def test_the_link_opens_flixbus_results_for_the_same_journey() -> None:
+    from app.providers.flixbus_links import search_url
+
+    url = search_url("zaragoza", "munich", date(2027, 1, 15), 2, 1)
+    assert url == (
+        "https://shop.flixbus.es/search?departureCity=885a9019-ff58-4229-ad2c-4b63a5baf6a2"
+        "&arrivalCity=40d901a5-8646-11e6-9066-549f350fcb0c&rideDate=15.01.2027&adult=2&children=1&_locale=es"
+    )
+    assert "children" not in search_url("zaragoza", "munich", date(2027, 1, 15), 1, 0)
+    assert search_url("zaragoza", "paris", date(2027, 1, 15), 1, 0) is None
+
+
+@pytest.mark.anyio
+async def test_a_result_links_to_the_flixbus_search_of_its_journey(data_dir: Path) -> None:
+    options = await FlixBusTimetableProvider(data_dir).search(search(adults=2), "outbound")
+    assert options
+    assert all("rideDate=10.03.2027" in (o.booking_url or "") and "adult=2" in (o.booking_url or "") for o in options)

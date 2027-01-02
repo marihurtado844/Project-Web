@@ -29,6 +29,7 @@ from app.providers.base import (
 )
 from app.providers.blablacar_gtfs import MAX_OPTIONS, Timetable, coordinates_of, journeys, parse_feed
 from app.providers.flixbus_feed import BOOKING_URL, INFO_NAME, STOPS_NAME, ZIP_NAME
+from app.providers.flixbus_links import search_url
 from app.schemas import SearchRequest
 
 logger = logging.getLogger(__name__)
@@ -81,6 +82,8 @@ class FlixBusTimetableProvider:
                 for journey in journeys(table, origin, destination, leg.date):
                     depart, arrive = journey[0].depart, journey[-1].arrive
                     found[(depart, arrive, len(journey))] = (journey, origin, destination)
+        # Where the user sees every departure with its price; the home page if the city is unknown.
+        link = search_url(leg.origin.id, leg.destination.id, leg.date, search.adults, search.children) or BOOKING_URL
         options = []
         for key in sorted(found)[:MAX_OPTIONS]:
             journey, origin, destination = found[key]
@@ -99,7 +102,7 @@ class FlixBusTimetableProvider:
                     stops=len(journey) - 1,  # Changes of coach, as for flights.
                     price_total_eur=None,
                     fare_basis="unknown",
-                    booking_url=BOOKING_URL,
+                    booking_url=link,
                     # A timetable, not a quote: when the file was built.
                     quoted_at=built,
                     **coordinates_of(table, origin, destination),
