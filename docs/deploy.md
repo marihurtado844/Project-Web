@@ -11,7 +11,8 @@ The app runs as a free **Render** web service with a free **Neon** PostgreSQL da
 | Neon project | `project-web`, Postgres 17, AWS Europe Central 1 (Frankfurt), branch `production`, database `neondb`, direct connection (no pooling) |
 | Public URL | <https://project-web-ansc.onrender.com> · health check: <https://project-web-ansc.onrender.com/api/health> |
 | Render service | `project-web`, Web Service, Python 3, Frankfurt, Free |
-| Branch deployed | `main`, auto-deploy on every merge (temporarily `feat/auth-pages` until the auth PRs are merged) |
+| Branch deployed | `main`, auto-deploy on every merge |
+| Memory | 512 MB (Free). Render's **Metrics** tab is a paid feature, so the service's real use cannot be read. Locally the app uses about 75 MB idle (checked on 2027-01-02). |
 
 ## What the start command does
 
@@ -115,6 +116,7 @@ If the download or the checksum fails, the build stops and Render keeps the prev
 
 ## Good to know
 
+- **Memory limit**: the Free instance has 512 MB and no memory graph. Anything large, such as a timetable file of tens of MB, should be preprocessed and stored in the database, not loaded whole into memory: a compressed GTFS grows several times once unpacked and parsed into Python objects.
 - **Free plan sleeps** after 15 minutes without traffic; the first request then takes about a minute. Before a demo, open `/api/health` to wake it. An uptime monitor can check `/api/health` with `GET` or `HEAD`.
 - **Security headers** (`app/security.py`): every response sends `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options` and a `Content-Security-Policy` (only anti-framing on `/docs`); `Strict-Transport-Security` is sent only with `ENV=production`.
 - **Changing `SESSION_SECRET`** logs everyone out (all session cookies become invalid).
