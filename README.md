@@ -14,6 +14,7 @@ source .venv/bin/activate
 python -m pip install -r requirements.txt
 cp .env.example .env
 alembic upgrade head
+(cd frontend && npm ci && npm run build)  # React bundle for the results page, needs Node 24
 uvicorn app.main:app --reload
 ```
 

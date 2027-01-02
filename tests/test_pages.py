@@ -279,3 +279,18 @@ def test_results_page_says_until_when_a_timetable_is_published(client: TestClien
 
     assert "not_published: (p, d, until) =>" in script
     assert "has published its timetable only until" in script
+
+
+def test_results_page_mounts_the_react_placeholder(client: TestClient) -> None:
+    html = client.get("/results").text
+
+    assert '<div id="route-map"></div>' in html
+    assert '<script type="module" src="/static/build/route-map.js"></script>' in html
+
+
+@pytest.mark.parametrize("path", ["/", "/my-searches", "/login", "/register"])
+def test_other_pages_do_not_load_the_react_bundle(client: TestClient, path: str) -> None:
+    html = client.get(path).text
+
+    assert "/static/build/" not in html
+    assert 'id="route-map"' not in html
