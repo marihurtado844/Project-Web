@@ -51,6 +51,7 @@ _SITES = {
     "www.sbb.ch": "SBB",
     "www.flixbus.com": "FlixBus",
     "global.flixbus.com": "FlixBus",
+    "shop.flixbus.es": "FlixBus",
     "www.blablacar.co.uk": "BlaBlaCar Bus",
     "www.blablacar.com": "BlaBlaCar Bus",
 }
