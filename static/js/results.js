@@ -124,7 +124,13 @@ function priceBlock(option, travellers) {
   const price = el("div", "price");
   const group = option.group;
   if (!group) {
-    price.append(el("p", "amount unavailable", "Fare unavailable"));
+    // Coaches and trains have no fare in any open source: send the traveller to the seller.
+    const timetable = option.mode === "coach" || option.mode === "train";
+    price.append(el("p", "amount unavailable", timetable ? "Price not available" : "Fare unavailable"));
+    if (timetable) {
+      const site = option.booking_site || option.provider;
+      price.append(el("p", "price-note", `Check the price at ${site} when you buy.`));
+    }
     return price;
   }
   if (group.estimate) {

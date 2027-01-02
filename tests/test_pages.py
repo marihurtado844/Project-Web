@@ -294,3 +294,10 @@ def test_other_pages_do_not_load_the_react_bundle(client: TestClient, path: str)
 
     assert "/static/build/" not in html
     assert 'id="route-map"' not in html
+
+
+def test_a_timetable_option_without_a_price_sends_the_traveller_to_the_seller(client: TestClient) -> None:
+    script = client.get("/static/js/results.js").text
+
+    assert '"Price not available"' in script
+    assert "Check the price at ${site} when you buy." in script

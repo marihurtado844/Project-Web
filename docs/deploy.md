@@ -68,6 +68,7 @@ alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port $PORT --proxy
    | `TRANSITOUS_CONTACT` | Optional. The contact Transitous sees in the User-Agent, an email address or a URL. Default: the repository URL. |
    | `PROVIDER_TIMEOUT_SECONDS` | Optional. Seconds each provider gets for one direction before its status is `timeout`. Default `20`. |
    | `PROVIDER_CACHE_TTL_MINUTES` | Optional. Minutes a provider's answer is reused for the same trip. Default `60`. |
+   | `PRICE_ESTIMATES_ENABLED` | Optional. `true` shows the price estimates for coaches and trains; off by default, because no open source gives those fares (decision 27). |
    | `PRICE_ESTIMATE_RULES` | Optional. Replaces the rates, days-ahead tiers or seasons of the coach and train price estimates, as JSON. Anything left out keeps its default (decision 27). |
    | `PROVIDER_MONTHLY_BUDGETS` | Optional. Real calls allowed per month for each provider, as JSON. Default `{"Google Flights": 200}`. When a budget is spent, searches answer with demo data. |
    | `PYTHON_VERSION` | `3.13.5` |

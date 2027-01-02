@@ -39,6 +39,9 @@ class Settings(BaseSettings):
     # Rules for the price estimates of coaches and trains (decision 27), as JSON. Any part
     # that is left out keeps its default.
     price_estimate_rules: EstimateRules = Field(default_factory=EstimateRules)
+    # Off by default: no open source gives a coach or train fare, so the estimates are only
+    # shown when this is switched on (decision 27).
+    price_estimates_enabled: bool = False
     blablacar_timetable: bool = True
     # Trains from Transitous (no key, no prices). Off in tests. Its usage policy asks for a
     # contact in the User-Agent: an email address or a URL.

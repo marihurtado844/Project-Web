@@ -27,6 +27,7 @@ from sqlalchemy.orm import Session, sessionmaker  # noqa: E402
 
 from app.db import Base, create_db_engine, get_db  # noqa: E402
 from app.config import get_settings  # noqa: E402
+from app.services.estimates import EstimateRules  # noqa: E402
 from app.main import app as default_app  # noqa: E402
 from app.rate_limit import RateLimiter  # noqa: E402
 from app.routers.searches import build_assistant, build_providers  # noqa: E402
@@ -55,6 +56,8 @@ def app(db_session_factory: sessionmaker[Session]) -> Iterator[FastAPI]:
     # The trip assistant (None without a key) and its own hourly limit.
     default_app.state.assistant = build_assistant(get_settings())
     default_app.state.recommendation_limiter = RateLimiter(get_settings().recommendation_limit_per_hour)
+    # Price estimates are off unless a test switches them on with the estimates_on fixture.
+    default_app.state.estimate_rules = None
     yield default_app
     default_app.dependency_overrides.clear()
 
@@ -62,3 +65,9 @@ def app(db_session_factory: sessionmaker[Session]) -> Iterator[FastAPI]:
 @pytest.fixture
 def client(app: FastAPI) -> TestClient:
     return TestClient(app)
+
+
+@pytest.fixture
+def estimates_on(app: FastAPI) -> None:
+    """Switch the coach and train price estimates on for one test."""
+    app.state.estimate_rules = EstimateRules()

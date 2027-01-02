@@ -142,8 +142,32 @@ def test_rules_can_be_replaced_from_the_environment(monkeypatch: pytest.MonkeyPa
     assert rules.days_ahead == EstimateRules().days_ahead
 
 
+def test_estimates_are_off_by_default(monkeypatch: pytest.MonkeyPatch) -> None:
+    from app.main import create_app
+
+    monkeypatch.setenv("DATABASE_URL", "sqlite://")
+    monkeypatch.setenv("SESSION_SECRET", "x" * 40)
+    assert Settings().price_estimates_enabled is False
+    assert create_app(Settings()).state.estimate_rules is None
+    monkeypatch.setenv("PRICE_ESTIMATES_ENABLED", "true")
+    assert isinstance(create_app(Settings()).state.estimate_rules, EstimateRules)
+
+
+def test_without_estimates_a_timetable_option_has_no_price_at_all(app, client: TestClient) -> None:
+    from app.providers.demo import DemoProvider
+
+    app.state.providers = (DemoProvider(modes=["flight", "coach", "train"]),)
+    body = client.post("/api/searches", json={
+        "origin_city": "zaragoza", "destination_city": "munich", "trip_type": "one_way",
+        "departure_date": "2027-03-10", "adults": 2,
+    }).json()
+
+    assert all(o["fare_basis"] != "estimated" for o in body["options"])
+    assert all(o["price_low_eur"] is None and o["price_high_eur"] is None for o in body["options"])
+
+
 def test_a_search_shows_labelled_estimates_and_keeps_them_out_of_the_stored_quote(
-    client: TestClient,
+    client: TestClient, estimates_on: None,
 ) -> None:
     body = client.post("/api/searches", json={
         "origin_city": "zaragoza", "destination_city": "munich", "trip_type": "one_way",
