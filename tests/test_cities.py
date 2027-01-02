@@ -40,5 +40,25 @@ def test_get_cities_is_public_and_returns_the_whole_list(client: TestClient) -> 
 
     assert response.status_code == 200
     assert response.json() == [
-        {"id": city.id, "name": city.name, "country": city.country} for city in CITIES
+        {
+            "id": city.id,
+            "name": city.name,
+            "country": city.country,
+            "latitude": city.latitude,
+            "longitude": city.longitude,
+        }
+        for city in CITIES
     ]
+
+
+def test_every_city_has_coordinates_in_spain_or_germany() -> None:
+    # A swapped latitude and longitude would put a city in the sea off Africa or in Asia.
+    for city in CITIES:
+        assert 35 < city.latitude < 56, city.id
+        assert -10 < city.longitude < 16, city.id
+
+
+def test_cities_do_not_expose_airports_or_stops(client: TestClient) -> None:
+    fields = set(client.get("/api/cities").json()[0])
+
+    assert not {"airports", "coach_stop", "train_station"} & fields

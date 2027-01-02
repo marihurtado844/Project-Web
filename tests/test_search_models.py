@@ -66,7 +66,8 @@ def test_migration_creates_both_tables(migrated_url: str) -> None:  # noqa: F811
         "id", "search_id", "direction", "mode", "provider", "carrier", "origin_place",
         "destination_place", "depart_at", "arrive_at", "duration_min", "stops",
         "price_total_eur", "fare_basis", "price_low_eur", "price_high_eur", "co2_kg", "booking_url",
-        "quoted_at", "is_demo",
+        "quoted_at", "is_demo", "origin_latitude", "origin_longitude", "destination_latitude",
+        "destination_longitude",
     }
 
 

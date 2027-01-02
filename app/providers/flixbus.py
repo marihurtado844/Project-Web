@@ -27,7 +27,7 @@ from app.providers.base import (
     ProviderOption,
     leg_of,
 )
-from app.providers.blablacar_gtfs import MAX_OPTIONS, Timetable, journeys, parse_feed
+from app.providers.blablacar_gtfs import MAX_OPTIONS, Timetable, coordinates_of, journeys, parse_feed
 from app.providers.flixbus_feed import BOOKING_URL, INFO_NAME, STOPS_NAME, ZIP_NAME
 from app.schemas import SearchRequest
 
@@ -102,6 +102,7 @@ class FlixBusTimetableProvider:
                     booking_url=BOOKING_URL,
                     # A timetable, not a quote: when the file was built.
                     quoted_at=built,
+                    **coordinates_of(table, origin, destination),
                 )
             )
         return options

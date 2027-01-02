@@ -26,6 +26,7 @@ from app.providers.base import (
     ProviderError,
     ProviderOption,
     ProviderTimeout,
+    coordinates,
     leg_of,
 )
 from app.operators import train_operator
@@ -118,6 +119,15 @@ def journeys(data: dict[str, Any], day: date) -> list[list[dict[str, Any]]]:
     return [found[key] for key in sorted(best)]
 
 
+def _coordinates(origin: dict, destination: dict) -> dict[str, float]:
+    """The coordinate fields of the first and last station, as MOTIS gives them in lat/lon (#95)."""
+    fields: dict[str, float] = {}
+    for end, place in (("origin", origin), ("destination", destination)):
+        if (point := coordinates(place.get("lat"), place.get("lon"))) is not None:
+            fields[f"{end}_latitude"], fields[f"{end}_longitude"] = point
+    return fields
+
+
 class TransitousProvider:
     name = "Transitous"
 
@@ -172,6 +182,7 @@ class TransitousProvider:
                     booking_url=_booking_url(legs, leg.origin.country),
                     # A timetable, not a quote: when it was asked.
                     quoted_at=quoted_at,
+                    **_coordinates(legs[0]["from"], legs[-1]["to"]),
                 )
             )
         return options

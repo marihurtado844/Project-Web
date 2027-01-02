@@ -104,7 +104,7 @@ FastAPI serves keyboard-accessible HTML, CSS and JavaScript. In the next stage t
 | Register and sign in | `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/logout` | Create or end a session. |
 | Search and results | `POST /api/searches`, `GET /api/searches/{id}` | Validate input and fetch results. Anyone can search; the search is linked to the account only when signed in. Reading a saved search needs its owner. |
 | History and favourites | `GET /api/searches`, `GET /api/searches?saved=true`, `PATCH /api/searches/{id}` | List the signed-in user’s searches, or only the favourites, and mark or unmark one as saved (`is_saved`). |
-| Cities and map | `GET /api/cities` | Closed city list for the autocomplete. The map stage adds each city’s coordinates. |
+| Cities and map | `GET /api/cities` | Closed city list for the autocomplete and the map, with each city’s latitude and longitude. |
 | Recommendation | `POST /api/searches/{id}/recommendation` | After the ownership check, send normalized options to Groq, stream the answer to the browser and save it upon completion. |
 
 The relational model centres on four tables. A `User` owns many `Search` records. A `Search` has many `TravelOption` records and at most one saved `Recommendation`. Two more tables support the providers: `ProviderCache`, the shared provider answers (decision 19), and `ProviderUsage`, the monthly count of real calls (decision 25).
@@ -113,7 +113,7 @@ The relational model centres on four tables. A `User` owns many `Search` records
 | --- | --- |
 | `User` | id, email, password_hash, created_at |
 | `Search` | id, user_id (empty for anonymous searches), origin_city, destination_city, trip_type (`one_way` or `round_trip`), departure_date, return_date (empty for one way), adults, children, infants, is_saved, created_at |
-| `TravelOption` | id, search_id, direction (`outbound` or `return`), mode (`flight`, `coach` or `train`), provider, carrier, origin_place, destination_place, depart_at, arrive_at, duration_min, stops, price_total_eur (empty when unknown), fare_basis (`group_total`, `per_person`, `unknown` or `estimated`), price_low_eur and price_high_eur (only for an estimate, where price_total_eur is empty), co2_kg, booking_url, quoted_at, is_demo |
+| `TravelOption` | id, search_id, direction (`outbound` or `return`), mode (`flight`, `coach` or `train`), provider, carrier, origin_place, destination_place, depart_at, arrive_at, duration_min, stops, price_total_eur (empty when unknown), fare_basis (`group_total`, `per_person`, `unknown` or `estimated`), price_low_eur and price_high_eur (only for an estimate, where price_total_eur is empty), co2_kg, booking_url, quoted_at, is_demo, origin_latitude, origin_longitude, destination_latitude and destination_longitude (the start and end stop, station or airport; empty when the provider gives none) |
 | `Recommendation` | id, search_id, text, created_at |
 
 The provider’s total for the whole group is stored as returned. Per-traveller figures are derived from it. An attempt to access another user’s search returns 404. FastAPI exposes OpenAPI documentation at `/docs` and uses a consistent error format. Stream failures produce an explicit UI message and allow retry.

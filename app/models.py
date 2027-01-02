@@ -114,6 +114,18 @@ class Search(Base):
         )
 
 
+def _end_check(end: str) -> str:
+    lat, lon = f"{end}_latitude", f"{end}_longitude"
+    return (
+        f"({lat} IS NULL AND {lon} IS NULL) OR ({lat} IS NOT NULL AND {lon} IS NOT NULL"
+        f" AND {lat} BETWEEN -90 AND 90 AND {lon} BETWEEN -180 AND 180)"
+    )
+
+
+# Also in the migration that added the columns (alembic/versions/b5e1c0d4a9f2_add_coordinates_to_travel_options.py).
+COORDINATES_CHECK = f"({_end_check('origin')}) AND ({_end_check('destination')})"
+
+
 class TravelOption(Base):
     """One way of making one leg of a search, as quoted by a provider."""
 
@@ -140,6 +152,8 @@ class TravelOption(Base):
             " OR (fare_basis <> 'estimated' AND price_low_eur IS NULL AND price_high_eur IS NULL)",
             name="ck_travel_options_estimate",
         ),
+        # Each end has both coordinates or neither, in range (#95).
+        CheckConstraint(COORDINATES_CHECK, name="ck_travel_options_coordinates"),
         Index("ix_travel_options_search_id", "search_id"),
     )
 
@@ -166,6 +180,11 @@ class TravelOption(Base):
     price_high_eur: Mapped[Decimal | None] = mapped_column(Numeric(10, 2))
     co2_kg: Mapped[float | None] = mapped_column(Float)
     booking_url: Mapped[str | None] = mapped_column(String(2048))
+    # Where the option starts and ends, in WGS 84 degrees, when the provider gives them (#95).
+    origin_latitude: Mapped[float | None] = mapped_column(Float)
+    origin_longitude: Mapped[float | None] = mapped_column(Float)
+    destination_latitude: Mapped[float | None] = mapped_column(Float)
+    destination_longitude: Mapped[float | None] = mapped_column(Float)
     # When the provider gave the quote, even if the answer came from the cache.
     quoted_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     is_demo: Mapped[bool] = mapped_column(Boolean, server_default=false())

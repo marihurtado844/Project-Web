@@ -31,6 +31,7 @@ from app.providers.base import (
     ProviderError,
     ProviderOption,
     ProviderTimeout,
+    coordinates,
     leg_of,
 )
 from app.schemas import SearchRequest
@@ -65,6 +66,8 @@ class Timetable:
     service_of: dict[str, str]  # trip_id -> service_id
     days: dict[str, set[date]]  # service_id -> the dates it runs
     booking_url: str | None
+    # stop_id -> (latitude, longitude), for the stops whose coordinates are valid (#95).
+    stop_coords: dict[str, tuple[float, float]] = field(default_factory=dict)
     by_stop: dict[str, list[tuple[str, int]]] = field(default_factory=dict)  # stop -> (trip, index)
 
     def __post_init__(self) -> None:
@@ -87,6 +90,22 @@ def _seconds(value: str) -> int:
     return hours * 3600 + minutes * 60 + seconds
 
 
+def _number(value: str | None) -> float | None:
+    try:
+        return float(value) if value else None
+    except ValueError:
+        return None
+
+
+def coordinates_of(table: "Timetable", origin: str, destination: str) -> dict[str, float]:
+    """The ProviderOption coordinate fields for two stops, leaving out a stop without them."""
+    fields: dict[str, float] = {}
+    for end, stop in (("origin", origin), ("destination", destination)):
+        if (point := table.stop_coords.get(stop)) is not None:
+            fields[f"{end}_latitude"], fields[f"{end}_longitude"] = point
+    return fields
+
+
 def _day(value: str) -> date:
     return datetime.strptime(value, "%Y%m%d").date()
 
@@ -102,7 +121,13 @@ def parse_feed(data: bytes) -> Timetable:
     """Reads a GTFS zip. Raises ValueError (or zipfile.BadZipFile) when it is not one."""
     with zipfile.ZipFile(io.BytesIO(data)) as feed:
         agency = (_rows(feed, "agency.txt") or [{}])[0]
-        stops = {row["stop_id"]: row["stop_name"] for row in _rows(feed, "stops.txt")}
+        stop_rows = _rows(feed, "stops.txt")
+        stops = {row["stop_id"]: row["stop_name"] for row in stop_rows}
+        stop_coords = {
+            row["stop_id"]: point
+            for row in stop_rows
+            if (point := coordinates(_number(row.get("stop_lat")), _number(row.get("stop_lon"))))
+        }
         service_of = {row["trip_id"]: row["service_id"] for row in _rows(feed, "trips.txt")}
         trips: dict[str, list[tuple[int, Call]]] = defaultdict(list)
         for row in _rows(feed, "stop_times.txt"):
@@ -136,6 +161,7 @@ def parse_feed(data: bytes) -> Timetable:
         service_of=service_of,
         days=dict(days),
         booking_url=booking_url,
+        stop_coords=stop_coords,
     )
 
 
@@ -281,6 +307,7 @@ class BlaBlaCarTimetableProvider:
                     booking_url=table.booking_url,
                     # A timetable, not a quote: when it was downloaded.
                     quoted_at=fetched_at,
+                    **coordinates_of(table, origin, destination),
                 )
             )
         return options
