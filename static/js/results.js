@@ -99,7 +99,17 @@ function rangeText(group) {
 
 const byDeparture = (a, b) => Date.parse(a.depart_at) - Date.parse(b.depart_at);
 
+// Fewest changes first, then the shortest journey: how trains and coaches are ordered.
+const easiest = (a, b) => a.stops - b.stops || a.duration_min - b.duration_min || byDeparture(a, b);
+
 const SORTS = {
+  // The train and coach we suggest come first, then flights by price, then the other
+  // trains and coaches from the easiest journey.
+  recommended: (a, b) =>
+    Number(b.recommended) - Number(a.recommended) ||
+    priceRank(a) - priceRank(b) ||
+    (a.group?.total != null && b.group?.total != null ? a.group.total - b.group.total : 0) ||
+    easiest(a, b),
   cheapest: (a, b) =>
     priceRank(a) - priceRank(b) ||
     (a.group?.total != null && b.group?.total != null ? a.group.total - b.group.total : 0) ||
@@ -203,6 +213,7 @@ function card(option, travellers, picker) {
   article.append(heading);
 
   if (option.is_demo) article.append(el("span", "chip demo", "Demo data"));
+  if (option.recommended) article.append(el("span", "chip recommended", "Recommended"));
 
   const times = el("p", "times");
   const later = daysLater(option.depart_at, option.arrive_at);
@@ -262,7 +273,7 @@ function card(option, travellers, picker) {
 const DIRECTIONS = { outbound: "Outbound", return: "Return" };
 
 /**
- * One column: a heading, Cheapest / Fastest / All tabs (ARIA tabs pattern, automatic
+ * One column: a heading, Recommended / Cheapest / Fastest / All tabs (ARIA tabs pattern, automatic
  * activation) and the sorted list. Each column sorts on its own.
  */
 function column(direction, options, travellers, picker) {

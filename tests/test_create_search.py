@@ -103,7 +103,7 @@ def test_options_use_the_shared_format(client: TestClient) -> None:
     expected = set(TravelOption.__table__.columns.keys()) - {"search_id"}
     for option in options:
         # booking_site is worked out from booking_url when the option is sent, not stored.
-        assert set(option) == expected | {"booking_site"}
+        assert set(option) == expected | {"booking_site", "recommended"}
         assert option["is_demo"] is True
         assert option["provider"] == DemoProvider.name
         assert datetime.fromisoformat(option["depart_at"]).utcoffset() is not None

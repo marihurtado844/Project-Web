@@ -37,6 +37,7 @@ from app.schemas import (
     SearchUpdate,
     TravelOptionOut,
 )
+from app.services.journeys import recommended_ids
 from app.services.provider_budget import ProviderBudget
 from app.services.provider_cache import ProviderCache
 from app.services.recommendation import AssistantError, GroqClient, messages
@@ -102,6 +103,13 @@ def get_provider_budget(request: Request, db: DB) -> ProviderBudget:
 
 
 Budget = Annotated[ProviderBudget, Depends(get_provider_budget)]
+
+
+def _with_recommendations(options: list[TravelOptionOut]) -> list[TravelOptionOut]:
+    chosen = recommended_ids(options)
+    for option in options:
+        option.recommended = option.id in chosen
+    return options
 
 
 @router.post(
@@ -362,7 +370,7 @@ def _detail(search: Search) -> SearchDetailOut:
     return SearchDetailOut(
         search_id=search.id,
         search=SearchOut.model_validate(search),
-        options=[TravelOptionOut.model_validate(option) for option in search.options],
+        options=_with_recommendations([TravelOptionOut.model_validate(option) for option in search.options]),
         providers=search.provider_status or [],
         recommendation=search.recommendation.text if search.recommendation else None,
     )

@@ -188,9 +188,9 @@ def test_results_page_has_sort_tabs_and_an_edit_link(client: TestClient) -> None
     assert '<template id="column-template">' in html
     assert 'role="tablist"' in html
     tabs = [b for b in page.buttons if b.get("role") == "tab"]
-    assert [b["data-sort"] for b in tabs] == ["cheapest", "fastest", "all"]
+    assert [b["data-sort"] for b in tabs] == ["recommended", "cheapest", "fastest", "all"]
     # Only the selected tab is in the tab order; arrows move between the others.
-    assert [b.get("tabindex") for b in tabs] == [None, "-1", "-1"]
+    assert [b.get("tabindex") for b in tabs] == [None, "-1", "-1", "-1"]
     assert 'role="tabpanel"' in html
     assert 'id="edit-link"' in html
 
@@ -301,3 +301,11 @@ def test_a_timetable_option_without_a_price_sends_the_traveller_to_the_seller(cl
 
     assert '"Price not available"' in script
     assert "Check the price at ${site} when you buy." in script
+
+
+def test_results_recommend_the_easiest_train_and_coach_first(client: TestClient) -> None:
+    script = client.get("/static/js/results.js").text
+
+    assert 'el("span", "chip recommended", "Recommended")' in script
+    assert "Number(b.recommended) - Number(a.recommended)" in script
+    assert "a.stops - b.stops || a.duration_min - b.duration_min" in script
