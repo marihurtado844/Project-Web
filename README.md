@@ -157,3 +157,7 @@ A fare-by-day view for dates actually searched and a wider city list can follow 
 A table of observed prices (mode, route, travel date, observation date, price per adult and source) fed by real flight searches would let the estimates learn from data. It was left out for now: it would fill up only for flights, and slowly, and prices that users declare can be wrong and would be too few to train on. Level 3 of the route map, itineraries with several legs (train, flight and a transfer on foot), also needs the backend to return ordered legs with coordinates.
 
 The current [design](docs/design.md), [validation tests](docs/validation.md), [decision log](docs/decisions.md) and [deployment notes](docs/deploy.md) match this README. The first design notes, written before the provider revision, are kept in [docs/archive/](docs/archive/).
+
+## 7. Licence
+
+MIT, see [LICENSE](LICENSE). The open data used keeps its own licence: the FlixBus timetable is under ODbL and needs attribution (see the data sources page).
