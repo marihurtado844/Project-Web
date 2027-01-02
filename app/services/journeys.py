@@ -6,6 +6,7 @@ time, then the earliest departure. One journey per direction and mode gets the m
 """
 
 from collections.abc import Iterable
+from datetime import UTC
 from typing import Protocol
 from zoneinfo import ZoneInfo
 
@@ -26,8 +27,11 @@ class Journey(Protocol):
 
 
 def _key(option) -> tuple:
-    local = option.depart_at.astimezone(TRIP_TIMEZONE)
-    return (option.stops, local.hour in SMALL_HOURS, option.duration_min, option.depart_at)
+    depart = option.depart_at
+    if depart.tzinfo is None:  # SQLite drops the timezone; the database stores UTC.
+        depart = depart.replace(tzinfo=UTC)
+    local = depart.astimezone(TRIP_TIMEZONE)
+    return (option.stops, local.hour in SMALL_HOURS, option.duration_min, depart)
 
 
 def recommended_ids(options: Iterable) -> set[int]:

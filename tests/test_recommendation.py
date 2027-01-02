@@ -178,6 +178,33 @@ def test_the_prompt_explains_estimates_and_where_to_buy() -> None:
     assert "where_to_buy" in prompt and "Never invent a website" in prompt
 
 
+def test_the_recommended_train_is_flagged_even_when_it_is_not_the_fastest() -> None:
+    search = trip()
+    search.options.append(
+        TravelOption(
+            id=7, direction="outbound", mode="train", provider="Transitous", carrier="Alvia",
+            origin_place="Zaragoza Delicias", destination_place="München Hbf",
+            depart_at=datetime(2027, 2, 10, 9, tzinfo=UTC), arrive_at=datetime(2027, 2, 11, 12, tzinfo=UTC),
+            duration_min=1800, stops=0, price_total_eur=None, fare_basis="unknown",
+            booking_url=None, quoted_at=datetime(2027, 1, 10, tzinfo=UTC),
+        )
+    )
+    chosen = facts(search)["directions"][0]["chosen_options"]
+    flagged = [o for o in chosen if o.get("recommended_journey")]
+
+    # Direct but slower beats a shorter journey with changes.
+    assert len(flagged) == 1 and flagged[0]["mode"] == "train" and flagged[0]["changes"] == "direct"
+    assert all("recommended_journey" not in o for o in chosen if o["mode"] == "flight")
+
+
+def test_the_prompt_guides_trains_and_coaches_without_prices() -> None:
+    prompt = messages(trip())[0]["content"]
+
+    assert "recommended_journey" in prompt
+    assert "Do not call a train or coach cheap or expensive" in prompt
+    assert "check its price at the seller" in prompt
+
+
 # ---- Groq stream -------------------------------------------------------------------------
 
 
