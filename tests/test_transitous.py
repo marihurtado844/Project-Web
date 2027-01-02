@@ -278,7 +278,7 @@ def test_trains_replace_the_demo_trains_when_turned_on() -> None:
     assert "train" in off[-1].modes
 
 
-def test_search_shows_trains_and_their_status(app: FastAPI, client: TestClient) -> None:
+def test_search_shows_trains_and_their_status(app: FastAPI, client: TestClient, estimates_on: None) -> None:
     api = Api()
     app.state.providers = (api.provider(), DemoProvider(modes=["flight", "coach"]))
 

@@ -334,7 +334,7 @@ def coaches(app: FastAPI) -> Server:
     return server
 
 
-def test_real_coaches_replace_the_demo_coaches(client: TestClient, coaches: Server) -> None:
+def test_real_coaches_replace_the_demo_coaches(client: TestClient, coaches: Server, estimates_on: None) -> None:
     body = client.post("/api/searches", json={
         "origin_city": "zaragoza", "destination_city": "frankfurt", "trip_type": "one_way",
         "departure_date": "2026-12-30", "adults": 2,
