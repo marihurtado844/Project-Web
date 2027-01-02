@@ -48,3 +48,8 @@ def register_page() -> FileResponse:
 def favicon() -> FileResponse:
     # Browsers and Swagger UI ask for /favicon.ico directly; serve the SVG icon (issue #30).
     return FileResponse(STATIC_DIR / "favicon.svg", media_type="image/svg+xml")
+
+
+@router.api_route("/sources", methods=GET_AND_HEAD)
+def sources_page() -> FileResponse:
+    return _page("sources.html")

@@ -321,3 +321,31 @@ def test_the_stylesheet_takes_its_colours_and_shadows_from_tokens(client: TestCl
     # Below the tokens, the colours that several rules share are written once.
     for raw in ("#ffffff", "#d9dce1", "#eceef2", "#eff6ff", "rgb(0 0 0 / 12%)"):
         assert raw not in rules
+
+
+@pytest.mark.parametrize("path", ["/", "/my-searches", "/results", "/login", "/register", "/sources"])
+def test_every_page_has_a_footer_linking_to_the_data_sources(client: TestClient, path: str) -> None:
+    html = client.get(path).text
+
+    assert '<footer class="site-footer">' in html
+    assert 'href="/sources"' in html
+
+
+def test_the_data_sources_page_names_each_source_and_its_licence(client: TestClient) -> None:
+    response = client.get("/sources")
+
+    assert response.status_code == 200
+    assert response.headers["content-type"].startswith("text/html")
+    html = response.text
+    for name in ("Google Flights", "SerpApi", "FlixBus", "BlaBlaCar Bus", "Transitous", "OpenStreetMap contributors", "Groq"):
+        assert name in html
+    assert html.count("Open Database Licence (ODbL)") >= 2  # coaches and maps
+    assert "https://www.openstreetmap.org/copyright" in html
+    assert client.head("/sources").status_code == 200
+
+
+def test_the_footer_links_open_in_a_safe_new_tab_when_they_leave_the_site(client: TestClient) -> None:
+    for path in ("/", "/sources"):
+        html = client.get(path).text
+        footer = html[html.index('<footer class="site-footer">'):]
+        assert 'target="_blank" rel="noopener noreferrer"' in footer
