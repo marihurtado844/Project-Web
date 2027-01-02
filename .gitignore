@@ -2,3 +2,7 @@
 __pycache__/
 .env
 *.db
+frontend/node_modules/
+# Built by npm run build in frontend/ (Render builds it on deploy).
+static/build/
+.node/

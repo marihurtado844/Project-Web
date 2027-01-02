@@ -44,7 +44,7 @@ alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port $PORT --proxy
    | Branch | `main` |
    | Region | `Frankfurt (EU Central)` |
    | Root Directory | *(empty)* |
-   | Build Command | `pip install -r requirements.txt` |
+   | Build Command | `bash scripts/render-build.sh` |
    | Start Command | `alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port $PORT --proxy-headers --forwarded-allow-ips "*"` |
    | Instance Type | `Free` |
    | Health Check Path (Advanced) | `/api/health` |
@@ -93,10 +93,22 @@ python3 scripts/smoke_test.py https://project-web-ansc.onrender.com
 
 It searches signed out, registers, searches again, marks a favourite, finds it in My searches, logs out and back in, and checks that a second account cannot see it. It prints each step and ends with `PASSED`, or `FAILED:` and the step that broke (exit code 1). It leaves two `smoke-…@example.com` accounts and two searches in the database, and uses two of this machine's 20 searches per hour.
 
+## What the build command does
+
+Render's Python runtime has no Node: on 2027-01-02 a start command with `node -v` printed `command not found` and the deploy failed. So `scripts/render-build.sh`:
+
+1. Downloads Node 24.13.0 (linux-x64) from nodejs.org into `.node/` and checks its SHA-256 against the value pinned in the script. To change the version, update `NODE_VERSION` and `NODE_SHA256` from that version's `SHASUMS256.txt`.
+2. Runs `npm ci` and `npm run build` in `frontend/`, which writes the React bundle to `static/build/` (not committed).
+3. Runs `pip install -r requirements.txt`.
+
+If the download or the checksum fails, the build stops and Render keeps the previous version running.
+
 ## Troubleshooting
 
 | In the Render logs | Cause |
 |---|---|
+| `sha256sum: WARNING` or `FAILED` during the build | The Node download is corrupt or `NODE_SHA256` does not match `NODE_VERSION`. |
+| `/static/build/route-map.js` returns 404 | The build command is still `pip install -r requirements.txt`; set it to `bash scripts/render-build.sh`. |
 | `alembic: command not found` | The deployed branch does not have the database code yet (for example an old `main`). Check **Settings → Build & Deploy → Branch**. |
 | `DATABASE_URL is required but not set` | Add it in **Environment**. |
 | `connection refused` or an SSL error | Wrong URL, or `?sslmode=require` is missing. |

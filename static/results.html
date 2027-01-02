@@ -8,6 +8,8 @@
   <link rel="stylesheet" href="/static/css/style.css">
   <script type="module" src="/static/js/nav.js"></script>
   <script type="module" src="/static/js/results.js"></script>
+  <!-- React bundle built from frontend/ (npm run build). -->
+  <script type="module" src="/static/build/route-map.js"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -73,6 +75,8 @@
     <section id="cheapest-banner" class="cheapest-banner" aria-label="Cheapest option" hidden></section>
 
     <div id="results" class="results" hidden></div>
+
+    <div id="route-map"></div>
 
     <!-- Transitous's usage policy asks for a visible link to its data sources. -->
     <p id="train-attribution" class="attribution" hidden>
