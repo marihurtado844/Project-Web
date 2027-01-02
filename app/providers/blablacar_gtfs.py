@@ -14,6 +14,7 @@ import asyncio
 import csv
 import io
 import logging
+import sys
 import zipfile
 from collections import defaultdict
 from collections.abc import Callable
@@ -47,7 +48,7 @@ MAX_TOTAL = timedelta(hours=48)
 MAX_OPTIONS = 12
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, slots=True)
 class Call:
     """A trip calling at a stop: seconds after midnight of its service day (may pass 24 h)."""
 
@@ -131,9 +132,10 @@ def parse_feed(data: bytes) -> Timetable:
         service_of = {row["trip_id"]: row["service_id"] for row in _rows(feed, "trips.txt")}
         trips: dict[str, list[tuple[int, Call]]] = defaultdict(list)
         for row in _rows(feed, "stop_times.txt"):
-            trips[row["trip_id"]].append((
+            # The same ids repeat on every row: one shared string each keeps the table small.
+            trips[sys.intern(row["trip_id"])].append((
                 int(row["stop_sequence"]),
-                Call(row["stop_id"], _seconds(row["arrival_time"]), _seconds(row["departure_time"])),
+                Call(sys.intern(row["stop_id"]), _seconds(row["arrival_time"]), _seconds(row["departure_time"])),
             ))
         days: dict[str, set[date]] = defaultdict(set)
         weekdays = ("monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday")
