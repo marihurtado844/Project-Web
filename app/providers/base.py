@@ -16,6 +16,19 @@ FareBasis = Literal["group_total", "per_person", "unknown", "estimated"]
 
 # SQLite drops the timezone, so everything is converted to UTC before it can be saved.
 UtcDatetime = Annotated[AwareDatetime, AfterValidator(lambda value: value.astimezone(UTC))]
+Latitude = Annotated[float, Field(ge=-90, le=90)]
+Longitude = Annotated[float, Field(ge=-180, le=180)]
+
+
+def coordinates(latitude: float | None, longitude: float | None) -> tuple[float, float] | None:
+    """A (latitude, longitude) pair when both are real numbers in range, otherwise None."""
+    if not isinstance(latitude, int | float) or not isinstance(longitude, int | float):
+        return None
+    if isinstance(latitude, bool) or isinstance(longitude, bool):
+        return None
+    if not (-90 <= latitude <= 90 and -180 <= longitude <= 180):
+        return None
+    return float(latitude), float(longitude)
 
 
 class ProviderOption(BaseModel):
@@ -47,6 +60,19 @@ class ProviderOption(BaseModel):
     booking_url: str | None = None
     quoted_at: UtcDatetime
     is_demo: bool = False
+    # The stop, station or airport where the option starts and ends (#95), when the provider
+    # has them. Each end has both or neither.
+    origin_latitude: Latitude | None = None
+    origin_longitude: Longitude | None = None
+    destination_latitude: Latitude | None = None
+    destination_longitude: Longitude | None = None
+
+    @model_validator(mode="after")
+    def _each_end_has_both_coordinates_or_none(self) -> "ProviderOption":
+        for end in ("origin", "destination"):
+            if (getattr(self, f"{end}_latitude") is None) != (getattr(self, f"{end}_longitude") is None):
+                raise ValueError(f"The {end} needs both a latitude and a longitude, or neither.")
+        return self
 
     @model_validator(mode="after")
     def _estimate_has_a_range_and_no_price(self) -> "ProviderOption":

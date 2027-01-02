@@ -13,6 +13,7 @@ from typing import Any
 import httpx2
 from pydantic import ValidationError
 
+from app.airports import AIRPORT_COORDINATES
 from app.providers.base import (
     Direction,
     ProviderError,
@@ -83,11 +84,21 @@ def to_options(answer: dict[str, Any], direction: Direction, provider: str) -> l
                     co2_kg=emissions / 1000 if emissions is not None else None,
                     booking_url=booking_url,
                     quoted_at=quoted_at,
+                    **_airport_coordinates(legs[0]["departure_airport"]["id"], legs[-1]["arrival_airport"]["id"]),
                 )
             )
         except (KeyError, IndexError, TypeError, ValueError, ValidationError) as error:
             logger.warning("SerpApi: skipped a result that does not fit: %r", error)
     return options
+
+
+def _airport_coordinates(origin: str, destination: str) -> dict[str, float]:
+    """The coordinate fields of two airports, leaving out one that is not in the table (#95)."""
+    fields: dict[str, float] = {}
+    for end, code in (("origin", origin), ("destination", destination)):
+        if (point := AIRPORT_COORDINATES.get(code)) is not None:
+            fields[f"{end}_latitude"], fields[f"{end}_longitude"] = point
+    return fields
 
 
 class SerpApiProvider:

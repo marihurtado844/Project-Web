@@ -54,13 +54,16 @@ class UserOut(BaseModel):
 
 
 class CityOut(BaseModel):
-    """What the autocomplete needs. Airport codes and coach stops stay on the backend."""
+    """What the autocomplete and the map need. Airport codes and coach stops stay on the backend."""
 
     model_config = ConfigDict(from_attributes=True)
 
     id: str
     name: str
     country: str
+    # The city centre, in WGS 84 degrees (#95).
+    latitude: float
+    longitude: float
 
 
 MAX_TRAVELLERS = 9
@@ -174,6 +177,12 @@ class TravelOptionOut(BaseModel):
     booking_url: str | None
     quoted_at: datetime
     is_demo: bool
+    # Where the option starts and ends, in WGS 84 degrees (#95). Null when the provider
+    # gives no coordinates (flights and demo options); the map then uses the city's.
+    origin_latitude: float | None = None
+    origin_longitude: float | None = None
+    destination_latitude: float | None = None
+    destination_longitude: float | None = None
     # The train or coach we suggest first for this direction (#117); set when the list is built.
     recommended: bool = False
 
