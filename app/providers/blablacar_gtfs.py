@@ -165,6 +165,12 @@ def parse_feed(data: bytes) -> Timetable:
     )
 
 
+# The user's dates are local dates. Every supported city is in Spain, Germany or France, which
+# share the same time, so one zone is enough, and it lets a feed in UTC (FlixBus) be searched
+# by local day: a 00:30 departure belongs to that day, not to the day before in UTC.
+LOCAL_TIME = ZoneInfo("Europe/Berlin")
+
+
 @dataclass(frozen=True)
 class _Ride:
     """One trip from one stop to a later one, on one service day."""
@@ -203,7 +209,7 @@ def journeys(table: Timetable, origin: str, destination: str, day: date) -> list
     # Times past 24 h belong to the previous service day.
     first_legs = [
         ride for ride in _rides_from(table, origin, [day - timedelta(days=1), day])
-        if ride.depart.date() == day
+        if ride.depart.astimezone(LOCAL_TIME).date() == day
     ]
     found: list[list[_Ride]] = [[ride] for ride in first_legs if ride.to_stop == destination]
     for first in first_legs:

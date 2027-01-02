@@ -1,0 +1,23 @@
+{
+ "source": "https://transport.data.gouv.fr/resources/11681/download",
+ "licence": "ODbL",
+ "built_on": "2027-01-02",
+ "stops": 39,
+ "trips": 4194,
+ "cities": [
+  "alicante",
+  "barcelona",
+  "berlin",
+  "bilbao",
+  "cologne",
+  "frankfurt",
+  "hamburg",
+  "madrid",
+  "munich",
+  "stuttgart",
+  "valencia",
+  "zaragoza"
+ ],
+ "last_service_day": "20270626",
+ "zip_bytes": 202811
+}

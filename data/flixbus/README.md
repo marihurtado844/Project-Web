@@ -18,3 +18,6 @@ covers; a search for a later day gets the status "not published".
 - What is kept: the stops within 12 km of a supported city, the trips that call at two or more
   of them (only those calls) and their calendar. Journeys are direct or with one change at the
   same stop. There are no fares.
+
+The feed declares its times in UTC. The file keeps them in UTC and the app shows them in local
+time, so a departure keeps its local hour when the clocks change in March.

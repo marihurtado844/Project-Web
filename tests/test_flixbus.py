@@ -5,12 +5,14 @@ import json
 import zipfile
 from datetime import UTC, date, datetime
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 import pytest
 
 from app.cities import CITIES_BY_ID
 from app.config import Settings
 from app.providers.base import NoCoverage, NotPublished
+from app.providers import blablacar_gtfs
 from app.providers.flixbus import FlixBusTimetableProvider, available
 from app.providers.flixbus_feed import build, city_of_stops
 from app.routers.searches import build_providers
@@ -96,6 +98,15 @@ def test_the_builder_refuses_other_time_zones() -> None:
         build(feed(timezone="America/New_York"), Path("/tmp/flixbus-never"))
 
 
+def test_the_builder_keeps_utc_times_as_utc(tmp_path: Path) -> None:
+    """The real feed declares UTC; the output must keep it so the departures stay correct."""
+    build(feed(timezone="UTC"), tmp_path)
+    with zipfile.ZipFile(tmp_path / "flixbus.zip") as z:
+        assert "UTC" in z.read("agency.txt").decode()
+    timetable = blablacar_gtfs.parse_feed((tmp_path / "flixbus.zip").read_bytes())
+    assert str(timetable.timezone) == "UTC"
+
+
 def test_the_builder_refuses_a_feed_with_no_supported_city(tmp_path: Path) -> None:
     out = io.BytesIO()
     with zipfile.ZipFile(out, "w") as z:
@@ -153,3 +164,24 @@ def test_the_provider_is_used_only_when_the_file_exists(tmp_path: Path, monkeypa
     assert "FlixBus" in names
     assert "FlixBus" not in [p.name for p in build_providers(Settings(**{**base, "flixbus_timetable": False}))]
     assert available(tmp_path) is False
+
+
+@pytest.mark.anyio
+async def test_a_utc_timetable_is_searched_by_local_day(tmp_path: Path) -> None:
+    """23:30 UTC on 9 March is 00:30 on 10 March in Spain: it belongs to the 10th."""
+    source = io.BytesIO(feed(timezone="UTC"))
+    out = io.BytesIO()
+    with zipfile.ZipFile(source) as src, zipfile.ZipFile(out, "w") as dst:
+        for name in src.namelist():
+            text = src.read(name).decode()
+            if name == "stop_times.txt":
+                text = text.replace("direct,08:00:00,08:00:00,z1,1", "direct,23:30:00,23:30:00,z1,1")
+                text = text.replace("direct,09:00:00,09:00:00,p1,2", "direct,24:30:00,24:30:00,p1,2")
+                text = text.replace("direct,20:30:00,20:30:00,m1,3", "direct,40:30:00,40:30:00,m1,3")
+            dst.writestr(name, text)
+    build(out.getvalue(), tmp_path)
+    options = await FlixBusTimetableProvider(tmp_path).search(search(departure_date="2027-03-10"), "outbound")
+    direct = [o for o in options if o.stops == 0]
+    assert direct
+    local = direct[0].depart_at.astimezone(ZoneInfo("Europe/Madrid"))
+    assert (local.day, local.hour, local.minute) == (10, 0, 30)
