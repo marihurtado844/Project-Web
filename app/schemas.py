@@ -174,6 +174,8 @@ class TravelOptionOut(BaseModel):
     booking_url: str | None
     quoted_at: datetime
     is_demo: bool
+    # The train or coach we suggest first for this direction (#117); set when the list is built.
+    recommended: bool = False
 
     @field_validator("depart_at", "arrive_at", "quoted_at")
     @classmethod

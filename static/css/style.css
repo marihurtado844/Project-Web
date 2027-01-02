@@ -773,6 +773,11 @@ main.home:focus {
   background: #ffedd5;
   border: 1px solid #c2410c;
 }
+.chip.recommended {
+  color: #14532d;
+  background: #dcfce7;
+  border: 1px solid #166534;
+}
 .chip.estimated {
   color: #713f12;
   background: #fef9c3;
