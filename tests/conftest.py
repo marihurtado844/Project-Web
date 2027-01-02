@@ -16,6 +16,7 @@ Settings.model_config["env_file"] = None
 os.environ.pop("SERPAPI_API_KEY", None)
 # Nor download BlaBlaCar Bus's timetable: tests serve a saved copy.
 os.environ["BLABLACAR_TIMETABLE"] = "false"
+os.environ["FLIXBUS_TIMETABLE"] = "false"
 # Nor ask Transitous for trains: tests answer with saved responses.
 os.environ["TRANSITOUS_TRAINS"] = "false"
 # Nor call Groq: tests stream saved answers.
