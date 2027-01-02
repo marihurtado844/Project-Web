@@ -68,7 +68,9 @@ See the table in README section 4. Rules that are not obvious from the columns:
 
 Every provider implements one interface: it takes a search and a direction and returns normalized options. The demo provider reads fixtures. The real providers (SerpApi, BlaBlaCar Bus, Transitous, and FlixBus in the next stage) replace it one at a time. BlaBlaCar Bus comes from its open GTFS timetable, without prices (decision 22). A cache keyed by provider, places, date, direction, travellers and currency sits in front of them so repeated searches do not use the quota. It is the `provider_cache` table (decision 19): a provider is asked only for the directions without a fresh answer, and a round trip can reuse a cached outbound.
 
-## Estimated prices
+## Estimated prices (off by default)
+
+They are switched on with `PRICE_ESTIMATES_ENABLED=true`. They are off because the evidence below is thin; the project guides the traveller to the easiest journey instead (`app/services/journeys.py`: fewest changes, then not leaving between midnight and 6:00, then the shortest time, then the earliest departure).
 
 Coaches and trains have no fares in any open source. A rule table gives a price range from the distance (the straight line between the coordinates of the two cities; the stops of the timetable would be more exact but are not used yet), a rate per kilometre for each mode, a factor for the days before the trip and a factor for the season. The rates, the days-ahead tiers and the seasons live in configuration (`PRICE_ESTIMATE_RULES`, as JSON, in `app/services/estimates.py` by default), so they can be changed without touching the code. The group pays for adults and children; infants travel free. The estimate is worked out after the cache, so a stored answer never keeps an out-of-date estimate, and never for flights or demo data. The page shows the range with an "Estimated" badge and a short note on how it is computed. The option is stored with `fare_basis = estimated`, is never compared with a quote and is left out of the cheapest flight. See decision 27.
 
